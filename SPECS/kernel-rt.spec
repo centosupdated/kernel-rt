@@ -8,18 +8,17 @@ Summary: The Linux Realtime kernel
 %global __spec_install_pre %{___build_pre}
 
 # realtimeN
-%global iteration 141
-
-# major and minor kernel version
-# e.g. 3.2.4 has a major_kver of 3 and a minor_kver of 2
-%global major_kver	3
-%global minor_kver	10.0
+%global rtbuild 141.2
 
 # RHEL7 build number
-%global rhel_build %{!?_rhel_build:229}
+%global rhel_build 229.1.2
 
 # The preempt RT patch level
-%global rttag %{!?rt_patch_version:rt56}
+%global rttag rt56
+
+# For a kernel released for public testing, released_kernel should be 1.
+# For internal testing builds during development, it should be 0.
+%global released_kernel 0
 
 # conditional with/without variables
 # Note that the logic here is inverted; a  bcond_without implies
@@ -95,7 +94,7 @@ Summary: The Linux Realtime kernel
 # if patch fuzzy patch applying will be forbidden
 %global with_fuzzy_patches 0
 
-%global rpmversion %{major_kver}.%{minor_kver}
+%global rpmversion 3.10.0
 
 
 # What parts do we want to build?  We must build at least one kernel.
@@ -123,14 +122,14 @@ Summary: The Linux Realtime kernel
 # should we do C=1 builds with sparse
 %global with_sparse	%{?_with_sparse:      1} %{?!_with_sparse:      0}
 
-%global pkg_release_simple %{rhel_build}.%{rttag}.%{iteration}
+%global pkg_release_simple %{rhel_build}.%{rttag}.%{rtbuild}
 
-%global pkg_release %{pkg_release_simple}%{?buildid}%{?dist}
-%global pkg_release_simple %{pkg_release_simple}%{?dist}
+%global pkg_release %{pkg_release_simple}%{?dist}%{?buildid}
+
 %global KVERREL %{rpmversion}-%{pkg_release}.%{_target_cpu}
 
 # The kernel tarball/base version
-%global kversion %{major_kver}.%{minor_kver}
+%global kversion %{rpmversion}
 
 %global make_target bzImage
 
@@ -1439,6 +1438,15 @@ fi
 %endif
 
 %changelog
+* Mon Mar 23 2015 Clark Williams <williams@redhat.com> [3.10.0-229.1.2.rt56.141.2.el7]
+- [rt] rebase to 1.2 zstream (Clark Williams) [1200897]
+
+* Wed Mar 18 2015 Clark Williams <williams@redhat.com> [3.10.0-229.1.1.rt56.141.1.el7]
+- [rt] rebase to 1.1 zstream branch and update build mechanism (Clark Williams) [1200897]
+- sunrpc: don't wait for write before allowing reads from use-gss-proxy file (Jeff Layton)
+- netfilter: fix up incorrect type passed to xt_register_match (Clark Williams)
+- Revert "netfilter: xt_connlimit: remove revision 0" (John Kacur)
+
 * Wed Feb 11 2015 Clark Williams <williams@redhat.com>  [3.10.0-229.rt56.141]
 - [rt] mce: fixed RHEL-RT mis-merge with mce cleanup commit [1191668]
 
