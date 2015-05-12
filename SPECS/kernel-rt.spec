@@ -8,10 +8,10 @@ Summary: The Linux Realtime kernel
 %global __spec_install_pre %{___build_pre}
 
 # realtimeN
-%global rtbuild 141.2
+%global rtbuild 141.6
 
 # RHEL7 build number
-%global rhel_build 229.1.2
+%global rhel_build 229.4.2
 
 # The preempt RT patch level
 %global rttag rt56
@@ -211,6 +211,10 @@ Summary: The Linux Realtime kernel
 
 %global oldconfig_target oldconfig
 
+# Should make listnewconfig fail if there's config options
+# # printed out?
+%define listnewconfig_fail 1
+
 # To temporarily exclude an architecture from being built, add it to
 # %nobuildarches. Do _NOT_ use the ExclusiveArch: line, because if we
 # don't build kernel-headers then the new build system will no longer let
@@ -377,8 +381,13 @@ Source34: secureboot.cer
 Source35: rheldup3.x509
 Source36: rhelkpatch1.x509
 
-### Started using a unified SRPM
+### Configuration files
+Source50: kernel-%{version}-x86_64-rt.config
+Source51: kernel-%{version}-x86_64-rt-trace.config
+Source52: kernel-%{version}-x86_64-rt-debug.config
+Source53: kernel-%{version}-x86_64-rt-virt.config
 
+### Started using a unified SRPM
 
 # empty final patch file to facilitate testing of kernel patches
 Patch999999: linux-kernel-test.patch
@@ -662,6 +671,11 @@ if [ -d linux-%{kversion}.%{_target_cpu} ]; then
   rm -rf deleteme.%{_target_cpu} &
 fi
 
+if [ -L vanilla-%{kversion}/configs ]; then
+        rm -f vanilla-%{kversion}/configs
+        mkdir vanilla-%{kversion}/configs
+fi
+
 cp -rl vanilla-%{kversion} linux-%{kversion}.%{_target_cpu}
 
 cd linux-%{kversion}.%{_target_cpu}
@@ -681,42 +695,27 @@ chmod +x scripts/checkpatch.pl
 # only deal with configs if we are going to build for the arch
 %ifnarch %nobuildarches
 
-# generate configs using RHEL directory
-pushd redhat/configs
-for i in  x86_64 x86_64-rt x86_64-rt-debug x86_64-rt-trace x86_64-rt-virt
-do
-    sh build_configs.sh $i
-done
-# use the RHEL config as our "vanilla" configuration
-mv kernel-%{kversion}-x86_64.config kernel-%{kversion}-x86_64-rt-vanilla.config
-mv *.config ../..
-popd
+# copy the configurations files here
+cp %{SOURCE50} %{SOURCE51} %{SOURCE52} %{SOURCE53} .
 
-
-%if !%{builddebug}
-rm -f kernel-%{kversion}-*debug.config
-%endif
-
-%if !%{buildtrace}
-rm -f kernel-%{kversion}-*trace.config
-%endif
-
-%if !%{buildvirt}
-rm -f kernel-%{kversion}-*virt.config
-%endif
+[ -d configs ] || mkdir configs
 
 # now run oldconfig over all the config files
 for i in *.config
 do
-  echo running oldconfig on $i
   mv $i .config
   Arch=`head -1 .config | cut -b 3-`
-  ls -ls .config
-  make ARCH=$Arch %{oldconfig_target} >/dev/null
+  make %{?cross_opts} ARCH=$Arch listnewconfig | grep -E '^CONFIG_' >.newoptions || true
+%if %{listnewconfig_fail}
+  if [ -s .newoptions ]; then
+    cat .newoptions
+    exit 1
+  fi
+%endif
+  rm -f .newoptions
+  make %{?cross_opts} ARCH=$Arch oldnoconfig
   echo "# $Arch" > configs/$i
   cat .config >> configs/$i
-  rm -f include/generated/kernel.arch
-  rm -f include/generated/kernel.cross
 done
 # end of kernel config
 %endif
@@ -1076,7 +1075,7 @@ popd
       %{modsign_cmd} $RPM_BUILD_ROOT/lib/modules/%{KVERREL} || exit 1 \
    fi\
    for AAA in %{?with_trace:trace} %{?with_debug:debug} %{?with_vanilla:vanilla} %{?with_virt:virt}; do \
-      Arch=`head -1 configs/kernel-rt-%{version}-%{_target_cpu}-rt-${AAA}.config | cut -b 3-` \
+      Arch=`head -1 configs/kernel-%{version}-%{_target_cpu}-rt-${AAA}.config | cut -b 3-` \
       rm -rf .tmp_versions \
       mv .tmp_versions.sign.${AAA} .tmp_versions \
       mv signing_key.priv.sign.${AAA} signing_key.priv \
@@ -1438,6 +1437,23 @@ fi
 %endif
 
 %changelog
+* Mon Apr 27 2015 Clark Williams <williams@redhat.com> [3.10.0-229.4.2.rt56.141.6.el7]
+- [rt] kernel-rt-3.10.0-229.4.1.rt56.141.5.el7 (Clark Williams) [1209963 1209190]
+
+* Wed Apr 15 2015 Clark Williams <williams@redhat.com> [3.10.0-229.4.1.rt56.141.5.el7]
+- [rt] kernel-rt-3.10.0-229.4.1.rt56.141.5.el7 (Clark Williams) [1209963 1209190]
+
+* Mon Apr 13 2015 Clark Williams <williams@redhat.com> [3.10.0-229.2.1.rt56.141.4.el7]
+- sched/rt: Use IPI to trigger RT task push migration instead of pulling (Steven Rostedt) [1210924 1209987]
+- irq_work: Implement remote queueing (Frederic Weisbecker) [1210924 1209987]
+- irq_work: Split raised and lazy lists (Frederic Weisbecker) [1210924 1209987]
+
+* Mon Apr 13 2015 Clark Williams <williams@redhat.com> [3.10.0-229.2.1.rt56.141.3.el7]
+- sched/rt: Use IPI to trigger RT task push migration instead of pulling (Steven Rostedt) [rhbz#1143068]
+- irq_work: Implement remote queueing (Frederic Weisbecker) [rhbz#1143068]
+- irq_work: Split raised and lazy lists (Frederic Weisbecker) [rhbz#1143068]
+- [rt] disable NO_HZ by default (Clark Williams) [1210597 1206356]
+
 * Mon Mar 23 2015 Clark Williams <williams@redhat.com> [3.10.0-229.1.2.rt56.141.2.el7]
 - [rt] rebase to 1.2 zstream (Clark Williams) [1200897]
 
