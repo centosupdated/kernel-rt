@@ -11,7 +11,7 @@ Summary: The Linux Realtime kernel
 %global rtbuild 141.6
 
 # RHEL7 build number
-%global rhel_build 229.4.2
+%global rhel_build 229.7.2
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1437,8 +1437,13 @@ fi
 %endif
 
 %changelog
-* Mon Apr 27 2015 Clark Williams <williams@redhat.com> [3.10.0-229.4.2.rt56.141.6.el7]
-- [rt] kernel-rt-3.10.0-229.4.1.rt56.141.5.el7 (Clark Williams) [1209963 1209190]
+* Fri May 22 2015 Clark Williams <williams@redhat.com> [3.10.0-229.7.2.rt56.141.6]
+- [rt] kernel-rt-3.10.0-229.7.2.rt56.141.6.el7 (Clark Williams) [1212083 1211724]
+- xfs: Disable percpu SB on PREEMPT_RT_FULL (Steven Rostedt) [1223955 1223089]
+
+* Fri May 22 2015 Clark Williams <williams@redhat.com> [3.10.0-229.7.2.rt56.141.6.el7]
+- [rt] kernel-rt-3.10.0-229.7.2.rt56.141.6.el7 (Clark Williams) [1212083 1211724]
+- xfs: Disable percpu SB on PREEMPT_RT_FULL (Steven Rostedt) [1223955 1223089]
 
 * Wed Apr 15 2015 Clark Williams <williams@redhat.com> [3.10.0-229.4.1.rt56.141.5.el7]
 - [rt] kernel-rt-3.10.0-229.4.1.rt56.141.5.el7 (Clark Williams) [1209963 1209190]
