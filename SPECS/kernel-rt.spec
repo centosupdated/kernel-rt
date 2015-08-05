@@ -8,10 +8,10 @@ Summary: The Linux Realtime kernel
 %global __spec_install_pre %{___build_pre}
 
 # realtimeN
-%global rtbuild 141.6
+%global rtbuild 141.11
 
 # RHEL7 build number
-%global rhel_build 229.7.2
+%global rhel_build 229.11.1
 
 # The preempt RT patch level
 %global rttag rt56
@@ -800,6 +800,9 @@ BuildKernel() {
     Arch=`head -1 .config | cut -b 3-`
     echo USING ARCH=$Arch
 
+    # hack to help solving the debuginfo hash collision
+    export KernelVer
+
     make -s ARCH=$Arch %{oldconfig_target} > /dev/null
     make -s ARCH=$Arch %{?verbose} %{?_smp_mflags} $MakeTarget %{?sparse_mflags}
     make -s ARCH=$Arch %{?verbose} %{?_smp_mflags} modules %{?sparse_mflags} || exit 1
@@ -1437,9 +1440,29 @@ fi
 %endif
 
 %changelog
-* Fri May 22 2015 Clark Williams <williams@redhat.com> [3.10.0-229.7.2.rt56.141.6]
-- [rt] kernel-rt-3.10.0-229.7.2.rt56.141.6.el7 (Clark Williams) [1212083 1211724]
-- xfs: Disable percpu SB on PREEMPT_RT_FULL (Steven Rostedt) [1223955 1223089]
+* Wed Jul 22 2015 Clark Williams <williams@redhat.com> [3.10.0-229.11.1.rt56.141.11]
+- [rt] kernel-rt-3.10.0-229.11.1.rt56.141.11.el7 (Clark Williams) [1234470 1230391]
+
+* Wed Jul 22 2015 Clark Williams <williams@redhat.com> [3.10.0-229.11.1.rt56.141.11.el7]
+- [rt] kernel-rt-3.10.0-229.11.1.rt56.141.11.el7 (Clark Williams) [1234470 1230391]
+
+* Fri Jul 17 2015 Clark Williams <williams@redhat.com> [3.10.0-229.10.1.rt56.141.10.el7]
+- [rt] kernel-rt-3.10.0-229.10.1.rt56.141.10.el7 (Clark Williams) [1234470 1230391]
+
+* Mon Jul 06 2015 Clark Williams <williams@redhat.com> [3.10.0-229.9.1.rt56.141.9.el7]
+- [rt] kernel-rt-3.10.0-229.9.1.rt56.141.9.el7 (Clark Williams) [1234470 1230391]
+
+* Wed Jun 24 2015 Clark Williams <williams@redhat.com> [3.10.0-229.8.1.rt56.141.8.el7]
+- [rt] kernel-rt-3.10.0-229.8.1.rt56.141.8.el7 (Clark Williams) [1234470 1230391]
+- megaraid_sas: use raw_smp_processor_id() (Christoph Hellwig) [1235304]
+- nfs: Use __write_seqcount_begin() version (Steven Rostedt) [1230365]
+
+* Mon Jun 22 2015 Clark Williams <williams@redhat.com> [3.10.0-229.8.1.rt56.141.7.el7]
+- [rt] kernel-rt-3.10.0-229.8.1.rt56.141.7.el7 (Clark Williams) [1234470 1230391]
+- [rhel-rt] updated Makefile.rt to use batch4 7.2 and zstream BZs (Clark Williams)
+- scripts: avoid debuginfo hash collisions on scripts/ ("Luis Claudio R. Goncalves") [1209952]
+- [rhel-rt] specfile: avoid debuginfo hash collisions on scripts/ ("Luis Claudio R. Goncalves") [1209952]
+- add a dummy scsi_wait_scan module V2 ("Luis Claudio R. Goncalves") [1076248]
 
 * Fri May 22 2015 Clark Williams <williams@redhat.com> [3.10.0-229.7.2.rt56.141.6.el7]
 - [rt] kernel-rt-3.10.0-229.7.2.rt56.141.6.el7 (Clark Williams) [1212083 1211724]
