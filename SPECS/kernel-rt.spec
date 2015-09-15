@@ -8,10 +8,10 @@ Summary: The Linux Realtime kernel
 %global __spec_install_pre %{___build_pre}
 
 # realtimeN
-%global rtbuild 141.11
+%global rtbuild 141.13
 
 # RHEL7 build number
-%global rhel_build 229.11.1
+%global rhel_build 229.14.1
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1440,8 +1440,15 @@ fi
 %endif
 
 %changelog
-* Wed Jul 22 2015 Clark Williams <williams@redhat.com> [3.10.0-229.11.1.rt56.141.11]
-- [rt] kernel-rt-3.10.0-229.11.1.rt56.141.11.el7 (Clark Williams) [1234470 1230391]
+* Tue Aug 25 2015 Clark Williams <williams@redhat.com> [3.10.0-229.14.1.rt56.141.13]
+- [rt] kernel-rt-3.10.0-229.14.1.rt56.141.13.el7 (Clark Williams) [1253809 1230395]
+
+* Tue Aug 25 2015 Clark Williams <williams@redhat.com> [3.10.0-229.14.1.rt56.141.13.el7]
+- [rt] kernel-rt-3.10.0-229.14.1.rt56.141.13.el7 (Clark Williams) [1253809 1230395]
+
+* Fri Aug 14 2015 Clark Williams <williams@redhat.com> [3.10.0-229.13.1.rt56.141.12.el7]
+- [rt] kernel-rt-3.10.0-229.13.1.rt56.141.12.el7 (Clark Williams) [1253809 1230395]
+- hwlat_detector: fix code to record when "outer" interval exceeds threshold [1252365] (Clark Williams)
 
 * Wed Jul 22 2015 Clark Williams <williams@redhat.com> [3.10.0-229.11.1.rt56.141.11.el7]
 - [rt] kernel-rt-3.10.0-229.11.1.rt56.141.11.el7 (Clark Williams) [1234470 1230391]
