@@ -8,10 +8,10 @@ Summary: The Linux Realtime kernel
 %global __spec_install_pre %{___build_pre}
 
 # realtimeN
-%global rtbuild 141.13
+%global rtbuild 141.14
 
 # RHEL7 build number
-%global rhel_build 229.14.1
+%global rhel_build 229.20.1
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1440,8 +1440,11 @@ fi
 %endif
 
 %changelog
-* Tue Aug 25 2015 Clark Williams <williams@redhat.com> [3.10.0-229.14.1.rt56.141.13]
-- [rt] kernel-rt-3.10.0-229.14.1.rt56.141.13.el7 (Clark Williams) [1253809 1230395]
+* Mon Sep 28 2015 Clark Williams <williams@redhat.com> [3.10.0-229.20.1.rt56.141.14]
+- [rt] kernel-rt-3.10.0-229.20.1.rt56.141.14.el7 (Clark Williams) [1266915 1265251]
+
+* Mon Sep 28 2015 Clark Williams <williams@redhat.com> [3.10.0-229.20.1.rt56.141.14.el7]
+- [rt] kernel-rt-3.10.0-229.20.1.rt56.141.14.el7 (Clark Williams) [1266915 1265251]
 
 * Tue Aug 25 2015 Clark Williams <williams@redhat.com> [3.10.0-229.14.1.rt56.141.13.el7]
 - [rt] kernel-rt-3.10.0-229.14.1.rt56.141.13.el7 (Clark Williams) [1253809 1230395]
