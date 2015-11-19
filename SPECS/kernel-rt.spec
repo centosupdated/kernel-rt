@@ -8,10 +8,10 @@ Summary: The Linux Realtime kernel
 %global __spec_install_pre %{___build_pre}
 
 # realtimeN
-%global rtbuild 141.14
+%global rtbuild 204
 
 # RHEL7 build number
-%global rhel_build 229.20.1
+%global rhel_build 327
 
 # The preempt RT patch level
 %global rttag rt56
@@ -32,7 +32,6 @@ Summary: The Linux Realtime kernel
 %bcond_without trace
 %bcond_with    perf
 %bcond_with    firmware
-%bcond_without virt
 %bcond_without debuginfo
 %bcond_without dracut
 
@@ -49,7 +48,6 @@ Summary: The Linux Realtime kernel
 %global buildtrace     %{with trace}
 %global buildperf      %{with perf}
 %global buildfirmware  %{with firmware}
-%global buildvirt      %{with virt}
 %global builddebuginfo %{with debuginfo}
 
 
@@ -150,7 +148,6 @@ Summary: The Linux Realtime kernel
 %global builddebug 0
 %global buildtrace 0
 %global buildvanilla 0
-%global buildvirt 0
 %global buildperf 0
 %global buildheaders 0
 %global builddebuginfo 0
@@ -188,7 +185,6 @@ Summary: The Linux Realtime kernel
 %global buildrt 0
 %global buildheaders 0
 %global buildperf 0
-%global buildvirt 0
 %global buildtrace 0
 %global buildvanilla 0
 %global all_arch_configs kernel-%{version}-*.config
@@ -230,7 +226,6 @@ Summary: The Linux Realtime kernel
 %global builddebug 0
 %global buildvanilla 0
 %global buildtrace 0
-%global buildvirt 0
 %global builddebuginfo 0
 %global buildperf 0
 %global _enable_debug_packages 0
@@ -286,8 +281,7 @@ Provides: kernel-modeset = 1\
 Provides: kernel-uname-r = %{KVERREL}%{?1:.%{1}}\
 Requires(pre): %{kernel_prereq}\
 Requires(pre): %{initrd_prereq}\
-Requires(pre): linux-firmware >= 20100806-2\
-#Requires(pre): linux-firmware >= 20140911\
+Requires(pre): linux-firmware >= 20150904-43\
 Requires(post): %{_sbindir}/new-kernel-pkg\
 Requires(preun): %{_sbindir}/new-kernel-pkg\
 Conflicts: %{kernel_dot_org_conflicts}\
@@ -385,11 +379,19 @@ Source36: rhelkpatch1.x509
 Source50: kernel-%{version}-x86_64-rt.config
 Source51: kernel-%{version}-x86_64-rt-trace.config
 Source52: kernel-%{version}-x86_64-rt-debug.config
-Source53: kernel-%{version}-x86_64-rt-virt.config
 
 ### Started using a unified SRPM
 
-# empty final patch file to facilitate testing of kernel patches
+# Bugzilla: 1209952
+#
+# Commit 32b3809 broke the manual kernel build because it depended on
+# variables set in the specfile during the RPM build process.
+#
+# Commit 32b3809 was reverted and the new solution will be applying
+# those changes at the %build section of the specfile.
+Patch001: avoid-debuginfo-hash-collision-scripts.patch
+
+# Empty final patch file to facilitate testing of kernel patches
 Patch999999: linux-kernel-test.patch
 
 BuildRoot: %{_tmppath}/kernel-%{KVERREL}-root
@@ -470,6 +472,36 @@ shipped in each kernel image subpackage.
 %endif
 
 #
+# this macro creates a kernel-rt-<subpackage>-kvm package
+# %%kernel_kvm_package <subpackage>
+#
+%define kernel_kvm_package() \
+%package %{?1:%{1}-}kvm\
+Summary: KVM modules for package %{name}%{?1:-%{1}}\
+Group: System Environment/Kernel\
+Requires: %{name} = %{version}-%{release}\
+AutoReq: no\
+%description -n %{name}%{?1:-%{1}}-kvm\
+This package provides KVM modules for package %{name}%{?1:-%{1}}.\
+%{nil}
+
+#
+# This macro creates a kernel-rt-<subpackage>-kvm-debuginfo package.
+#	%%kernel_kvm_debuginfo_package <subpackage>
+#
+%define kernel_kvm_debuginfo_package() \
+%package %{?1:%{1}-}kvm-debuginfo\
+Summary: Debug information for package %{name}%{?1:-%{1}}-kvm\
+Group: Development/Debug\
+Provides: %{name}%{?1:-%{1}}-kvm-debuginfo-%{_target_cpu} = %{version}-%{release}\
+AutoReqProv: no\
+%description -n %{name}%{?1:-%{1}}-kvm-debuginfo\
+This package provides debug information for package %{name}%{?1:-%{1}}.\
+This is required to use SystemTap with %{name}%{?1:%{1}}-%{KVERREL}.\
+%{expand:%%global debuginfo_args %{?debuginfo_args} -p '/.*/%%{KVERREL}%{?1:\.%{1}}/.*|/.*%%{KVERREL}%{?1:\.%{1}}(\.debug)?' -o debuginfo%{?1}-kvm.list}\
+%{nil}
+
+#
 # This macro creates a kernel-<subpackage>-debuginfo package.
 #	%%kernel_debuginfo_package <subpackage>
 #
@@ -517,6 +549,8 @@ Group: System Environment/Kernel\
 %kernel_reqprovconf\
 %{expand:%%kernel_devel_package %1 %{!?-n:%1}%{?-n:%{-n*}}}\
 %{expand:%%kernel_debuginfo_package %1}\
+%{expand:%%kernel_kvm_package %1}\
+%{expand:%%kernel_kvm_debuginfo_package %1}\
 %{nil}
 
 
@@ -556,6 +590,10 @@ gcc -o scripts/bin2c scripts/bin2c.c
 mkdir crypto/signature
 scripts/bin2c ksign_def_public_key __initdata <extract.pub >crypto/signature/key.h
 %endif
+
+# create the production kvm module package
+%kernel_kvm_package
+%kernel_kvm_debuginfo_package
 
 # Now, each variant package.
 
@@ -605,21 +643,6 @@ It should only be installed when trying to gather additional information
 on kernel bugs.
 %endif
 
-%if %{with virt}
-# kernel-rt-virt
-%define variant_summary The Linux kernel compiled with RT and virtualization
-%kernel_variant_package virt
-%description virt
-The kernel package contains the Linux kernel (vmlinuz), the core of any
-Linux operating system.  The kernel handles the basic functions
-of the operating system:  memory allocation, process allocation, device
-input and output, etc.
-
-This variant of the kernel has both RT and virtualization options turned on.
-It is strictly for internal testing and should never be delivered to a
-customer.
-%endif
-
 %prep
 ## ApplyPatch routine
 patch_command='patch -p1 -F1 -s'
@@ -658,7 +681,7 @@ esac
 if [ ! -d kernel-%{kversion}/vanilla-%{kversion}/ ]; then
 	rm -f pax_global_header;
 %setup -q -n kernel-%{kversion} -c
-	mv %{name}-%{rpmversion}-%{pkg_release_simple} vanilla-%{kversion};
+	mv %{name}-%{rpmversion}-%{pkg_release_simple}%{dist} vanilla-%{kversion};
 else
 	cd kernel-%{kversion}/;
 fi
@@ -696,9 +719,7 @@ chmod +x scripts/checkpatch.pl
 %ifnarch %nobuildarches
 
 # copy the configurations files here
-cp %{SOURCE50} %{SOURCE51} %{SOURCE52} %{SOURCE53} .
-
-[ -d configs ] || mkdir configs
+cp %{SOURCE50} %{SOURCE51} %{SOURCE52} .
 
 # now run oldconfig over all the config files
 for i in *.config
@@ -968,6 +989,7 @@ BuildKernel() {
     collect_modules_list block 'ata_scsi_ioctl|scsi_add_host|scsi_add_host_with_dma|blk_alloc_queue|blk_init_queue|register_mtd_blktrans|scsi_esp_register|scsi_register_device_handler|blk_queue_physical_block_size' 'pktcdvd.ko|dm-mod.ko'
     collect_modules_list drm 'drm_open|drm_init'
     collect_modules_list modesetting 'drm_crtc_init'
+    collect_modules_list kvm 'kvm_init'
 
     # detect missing or incorrect license tags
     rm -f modinfo
@@ -1015,6 +1037,15 @@ mkdir -p $RPM_BUILD_ROOT/boot
 
 cd linux-%{kversion}.%{_target_cpu}
 
+# Bugzilla: 1209952
+#
+# Commit 32b3809 broke the manual kernel build because it depended on
+# variables set in the specfile during the RPM build process.
+#
+# Commit 32b3809 was reverted and the new solution will be applying
+# those changes at the %build section of the specfile.
+patch -p1 < $RPM_SOURCE_DIR/avoid-debuginfo-hash-collision-scripts.patch > /dev/null
+
 %if %{builddebug}
 BuildKernel %make_target %kernel_image debug
 %endif
@@ -1025,10 +1056,6 @@ BuildKernel %make_target %kernel_image trace
 
 %if %{buildvanilla}
 BuildKernel %make_target %kernel_image vanilla
-%endif
-
-%if %{buildvirt}
-BuildKernel %make_target %kernel_image virt
 %endif
 
 # maybe %if %{buildrt}
@@ -1077,7 +1104,7 @@ popd
       mv signing_key.x509.sign signing_key.x509 \
       %{modsign_cmd} $RPM_BUILD_ROOT/lib/modules/%{KVERREL} || exit 1 \
    fi\
-   for AAA in %{?with_trace:trace} %{?with_debug:debug} %{?with_vanilla:vanilla} %{?with_virt:virt}; do \
+   for AAA in %{?with_trace:trace} %{?with_debug:debug} %{?with_vanilla:vanilla}; do \
       Arch=`head -1 configs/kernel-%{version}-%{_target_cpu}-rt-${AAA}.config | cut -b 3-` \
       rm -rf .tmp_versions \
       mv .tmp_versions.sign.${AAA} .tmp_versions \
@@ -1276,6 +1303,13 @@ NKPARGS="$NKPARGS --dracut"\
 ln -sf /lib/firmware/mrg-rt-firmware /lib/firmware/updates/%{KVERREL}%{?1:.%{1}}\
 %{nil}
 
+# This macro defines a %%post script for a kernel-rt-kvm package.
+#	%%kernel_kvm_variant_post <subpackage>
+#
+%define kernel_kvm_variant_post() \
+%{expand:%%post %{?1:%{1}-}kvm}\
+depmod %{KVERREL}%{?1:.%{1}} || exit $?\
+%{nil}
 
 # This macro defines a %%preun script for a kernel package.
 #	%%kernel_variant_preun <subpackage>
@@ -1285,32 +1319,41 @@ ln -sf /lib/firmware/mrg-rt-firmware /lib/firmware/updates/%{KVERREL}%{?1:.%{1}}
 /sbin/new-kernel-pkg --rminitrd --rmmoddep --remove %{KVERREL}%{?1:.%{1}} || exit $?\
 %{nil}
 
-# kernel-rt %post script
+# This macro defines a %%postun script for a kernel-rt-kvm package.
+#	%%kernel_kvm_variant_postun <subpackage>
+#
+%define kernel_kvm_variant_postun() \
+%{expand:%%postun %{?1:%{1}-}kvm}\
+depmod %{KVERREL}%{?1:.%{1}} || exit $?\
+%{nil}
+
 %kernel_variant_preun
 %kernel_variant_post
+%kernel_kvm_variant_post
+%kernel_kvm_variant_postun
 
 %if %{with debug}
 # kernel-rt-debug %post script
 %kernel_variant_preun debug
 %kernel_variant_post -v debug
+%kernel_kvm_variant_post debug
+%kernel_kvm_variant_postun debug
 %endif
 
 %if %{with trace}
 # kernel-rt-trace %post script
 %kernel_variant_preun trace
 %kernel_variant_post -v trace
+%kernel_kvm_variant_post trace
+%kernel_kvm_variant_postun trace
 %endif
 
 %if %{with vanilla}
 # kernel-rt-vanilla %post script
 %kernel_variant_preun vanilla
 %kernel_variant_post -v vanilla
-%endif
-
-%if %{with virt}
-# kernel-rt-virt %post script
-%kernel_variant_preun virt
-%kernel_variant_post -v virt
+%kernel_kvm_variant_post vanilla
+%kernel_kvm_variant_postun vanilla
 %endif
 
 if [ -x /sbin/ldconfig ]
@@ -1374,6 +1417,8 @@ fi
 /%{image_install_path}/.vmlinuz-%{KVERREL}%{?2:.%{2}}.hmac\
 /boot/System.map-%{KVERREL}%{?2:.%{2}}\
 /boot/config-%{KVERREL}%{?2:.%{2}}\
+%exclude /lib/modules/%{KVERREL}%{?2:.%{2}}/kernel/arch/x86/kvm\
+%exclude /lib/modules/%{KVERREL}%{?2:.%{2}}/modules.kvm\
 %dir /lib/modules/%{KVERREL}%{?2:.%{2}}\
 /lib/modules/%{KVERREL}%{?2:.%{2}}/kernel\
 /lib/modules/%{KVERREL}%{?2:.%{2}}/extra\
@@ -1412,12 +1457,21 @@ fi
 %{debuginfodir}/%{elf_image_install_path}/*-%{KVERREL}%{?2:.%{2}}.debug\
 %endif\
 %endif\
+%exclude %{debuginfodir}/lib/modules/%{KVERREL}%{?2:.%{2}}/kernel/arch/x86/kvm\
 %{debuginfodir}/lib/modules/%{KVERREL}%{?2:.%{2}}\
 %{debuginfodir}/usr/src/kernels/%{KVERREL}%{?2:.%{2}}\
 %{debuginfodir}/boot/System.map-%{KVERREL}%{?2:.%{2}}\
 %endif\
 %endif\
 %endif\
+%endif\
+%ifnarch noarch\
+%{expand:%%files %{?2:%{2}-}kvm}\
+/lib/modules/%{KVERREL}%{?2:.%{2}}/modules.kvm\
+/lib/modules/%{KVERREL}%{?2:.%{2}}/kernel/arch/x86/kvm\
+%{expand:%%files %{?2:%{2}-}kvm-debuginfo}\
+%dir %{debuginfodir}/lib/modules/%{KVERREL}%{?2:.%{2}}/kernel/arch/x86/kvm\
+%{debuginfodir}/lib/modules/%{KVERREL}%{?2:.%{2}}/kernel/arch/x86/kvm\
 %endif\
 %{nil}
 
@@ -1435,71 +1489,210 @@ fi
 %kernel_variant_files %{buildvanilla} vanilla
 %endif
 
-%if %{with virt}
-%kernel_variant_files %{buildvirt} virt
-%endif
-
 %changelog
-* Mon Sep 28 2015 Clark Williams <williams@redhat.com> [3.10.0-229.20.1.rt56.141.14]
-- [rt] kernel-rt-3.10.0-229.20.1.rt56.141.14.el7 (Clark Williams) [1266915 1265251]
+* Thu Oct 29 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.rt56.204.el7]
+- [rt] merged kernel-3.10.0-327.el7 [1201915]
+- [rt] nohz: enable nohz if nohz_full encountered on boot command line [1276071]
 
-* Mon Sep 28 2015 Clark Williams <williams@redhat.com> [3.10.0-229.20.1.rt56.141.14.el7]
-- [rt] kernel-rt-3.10.0-229.20.1.rt56.141.14.el7 (Clark Williams) [1266915 1265251]
+* Fri Oct 23 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-326.rt56.203.el7]
+- [rt] merged kernel-3.10.0-326.el7 [1201915]
 
-* Tue Aug 25 2015 Clark Williams <williams@redhat.com> [3.10.0-229.14.1.rt56.141.13.el7]
-- [rt] kernel-rt-3.10.0-229.14.1.rt56.141.13.el7 (Clark Williams) [1253809 1230395]
+* Mon Oct 19 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-325.rt56.202.el7]
+- [rt] merged kernel-3.10.0-325.el7 [1201915]
 
-* Fri Aug 14 2015 Clark Williams <williams@redhat.com> [3.10.0-229.13.1.rt56.141.12.el7]
-- [rt] kernel-rt-3.10.0-229.13.1.rt56.141.12.el7 (Clark Williams) [1253809 1230395]
-- hwlat_detector: fix code to record when "outer" interval exceeds threshold [1252365] (Clark Williams)
+* Wed Oct 14 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-324.rt56.201.el7]
+- [rt] merged kernel-3.10.0-324.el7 [1201915]
 
-* Wed Jul 22 2015 Clark Williams <williams@redhat.com> [3.10.0-229.11.1.rt56.141.11.el7]
-- [rt] kernel-rt-3.10.0-229.11.1.rt56.141.11.el7 (Clark Williams) [1234470 1230391]
+* Mon Oct 12 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-323.rt56.200.el7]
+- [rt] merged kernel-3.10.0-323.el7 [1201915]
 
-* Fri Jul 17 2015 Clark Williams <williams@redhat.com> [3.10.0-229.10.1.rt56.141.10.el7]
-- [rt] kernel-rt-3.10.0-229.10.1.rt56.141.10.el7 (Clark Williams) [1234470 1230391]
+* Tue Oct 06 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-322.rt56.199.el7]
+- [rt] merged kernel-3.10.0-322.el7 [1201915]
 
-* Mon Jul 06 2015 Clark Williams <williams@redhat.com> [3.10.0-229.9.1.rt56.141.9.el7]
-- [rt] kernel-rt-3.10.0-229.9.1.rt56.141.9.el7 (Clark Williams) [1234470 1230391]
+* Thu Oct 01 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-321.rt56.198.el7]
+- [rt] perf: set the perf hrtimer handler to irqsafe [1196232]
 
-* Wed Jun 24 2015 Clark Williams <williams@redhat.com> [3.10.0-229.8.1.rt56.141.8.el7]
-- [rt] kernel-rt-3.10.0-229.8.1.rt56.141.8.el7 (Clark Williams) [1234470 1230391]
-- megaraid_sas: use raw_smp_processor_id() (Christoph Hellwig) [1235304]
-- nfs: Use __write_seqcount_begin() version (Steven Rostedt) [1230365]
+* Wed Sep 30 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-321.rt56.197.el7]
+- [rt] merged kernel-3.10.0-321.el7 [1201915]
 
-* Mon Jun 22 2015 Clark Williams <williams@redhat.com> [3.10.0-229.8.1.rt56.141.7.el7]
-- [rt] kernel-rt-3.10.0-229.8.1.rt56.141.7.el7 (Clark Williams) [1234470 1230391]
-- [rhel-rt] updated Makefile.rt to use batch4 7.2 and zstream BZs (Clark Williams)
-- scripts: avoid debuginfo hash collisions on scripts/ ("Luis Claudio R. Goncalves") [1209952]
-- [rhel-rt] specfile: avoid debuginfo hash collisions on scripts/ ("Luis Claudio R. Goncalves") [1209952]
-- add a dummy scsi_wait_scan module V2 ("Luis Claudio R. Goncalves") [1076248]
+* Tue Sep 29 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-320.rt56.196.el7]
+- [rt] nohz: disabled by default [1206356]
 
-* Fri May 22 2015 Clark Williams <williams@redhat.com> [3.10.0-229.7.2.rt56.141.6.el7]
-- [rt] kernel-rt-3.10.0-229.7.2.rt56.141.6.el7 (Clark Williams) [1212083 1211724]
-- xfs: Disable percpu SB on PREEMPT_RT_FULL (Steven Rostedt) [1223955 1223089]
+* Mon Sep 28 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-320.rt56.195.el7]
+- [rt] merged kernel-3.10.0-320.el7 [1201915]
+- [rt] ixgbevf: Prevent livelock spinning grabbing ixgbevf_qv_lock [1265882]
 
-* Wed Apr 15 2015 Clark Williams <williams@redhat.com> [3.10.0-229.4.1.rt56.141.5.el7]
-- [rt] kernel-rt-3.10.0-229.4.1.rt56.141.5.el7 (Clark Williams) [1209963 1209190]
+* Tue Sep 22 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-319.rt56.194.el7]
+- [rt] merged kernel-3.10.0-319.el7 (Luis Goncalves) [1201915]
 
-* Mon Apr 13 2015 Clark Williams <williams@redhat.com> [3.10.0-229.2.1.rt56.141.4.el7]
-- sched/rt: Use IPI to trigger RT task push migration instead of pulling (Steven Rostedt) [1210924 1209987]
-- irq_work: Implement remote queueing (Frederic Weisbecker) [1210924 1209987]
-- irq_work: Split raised and lazy lists (Frederic Weisbecker) [1210924 1209987]
+* Tue Sep 22 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-318.rt56.193.el7]
+- [rt] merged kernel-3.10.0-318.el7 (Luis Goncalves) [1201915]
+- [rt] sunrpc: use get_cpu_light() for getting the CPU value (Steven Rostedt) [1265264]
 
-* Mon Apr 13 2015 Clark Williams <williams@redhat.com> [3.10.0-229.2.1.rt56.141.3.el7]
-- sched/rt: Use IPI to trigger RT task push migration instead of pulling (Steven Rostedt) [rhbz#1143068]
-- irq_work: Implement remote queueing (Frederic Weisbecker) [rhbz#1143068]
-- irq_work: Split raised and lazy lists (Frederic Weisbecker) [rhbz#1143068]
-- [rt] disable NO_HZ by default (Clark Williams) [1210597 1206356]
+* Sun Sep 20 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-317.rt56.192.el7]
+- [rt] merged kernel-3.10.0-317.el7 (Luis Goncalves) [1201915]
 
-* Mon Mar 23 2015 Clark Williams <williams@redhat.com> [3.10.0-229.1.2.rt56.141.2.el7]
-- [rt] rebase to 1.2 zstream (Clark Williams) [1200897]
+* Fri Sep 18 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-316.rt56.191.el7]
+- [rt] revert "[netdrv] ixgbe: Refactor busy poll socket code to address multiple issues" [1261109]
 
-* Wed Mar 18 2015 Clark Williams <williams@redhat.com> [3.10.0-229.1.1.rt56.141.1.el7]
-- [rt] rebase to 1.1 zstream branch and update build mechanism (Clark Williams) [1200897]
+* Tue Sep 15 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-316.rt56.190.el7]
+- [rt] merged kernel-3.10.0-316.el7 (Luis Goncalves) [1201915]
+
+* Tue Sep  8 2015 Clark Williams <williams@redhat.com> [3.10.0-315.rt56.189.el7]
+- [rt] merged kernel-3.10.0-315.el7 (Clark Williams) [1201915]
+
+* Fri Sep  4 2015 Clark Williams <williams@redhat.com> [3.10.0-314.rt56.188.el7]
+- [rt] merged kernel-3.10.0-314.el7 (Clark Williams) [1201915]
+
+* Fri Sep  4 2015 Clark Williams <williams@redhat.com> [3.10.0-313.rt56.187.el7]
+- x86: Convert mce timer to hrtimer [1257341]
+
+* Tue Sep  1 2015 Clark Williams <williams@redhat.com> [3.10.0-313.rt56.186.el7]
+- [rt] merged kernel-3.10.0-313.el7 (Clark Williams) [1201915]
+
+* Mon Aug 31 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-312.rt56.185.el7]
+- [rt] merged kernel-3.10.0-312.el7 (Luis Goncalves) [1201915]
+
+* Fri Aug 28 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-311.rt56.184.el7]
+- [rt] merged kernel-3.10.0-311.el7 (Luis Goncalves) [1201915]
+
+* Thu Aug 27 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-310.rt56.183.el7]
+- [rt] merged kernel-3.10.0-310.el7 (Luis Goncalves) [1201915]
+
+* Mon Aug 24 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-309.rt56.182.el7]
+- [rt] merged kernel-3.10.0-309.el7 (Luis Goncalves) [1201915]
+
+* Mon Aug 24 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-308.rt56.181.el7]
+- [rhel-rt] specfile: run depmod when installing -kvm sub-packages [1255341] [1245306]
+
+* Mon Aug 24 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-308.rt56.180.el7]
+- [rt] merged kernel-3.10.0-308.el7 (Luis Goncalves) [1201915]
+
+* Wed Aug 19 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-306.0.1.rt56.179.el7]
+- [misc] redhat: roll back to pre-release secureboot keys [1254992] [1201915]
+
+* Mon Aug 17 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-306.rt56.179.el7]
+- [rt] merged kernel-3.10.0-306.el7 (Luis Goncalves) [1201915]
+
+* Mon Aug 17 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-305.rt56.178.el7]
+- [rt] merged kernel-3.10.0-305.el7 (Luis Goncalves) [1201915]
+
+* Thu Aug 13 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-304.rt56.177.el7]
+- [rhel-rt] specfile: create -kvm-debuginfo sub-packages for kernel [1245306]
+
+* Mon Aug 10 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-304.rt56.176.el7]
+- [rt] merged kernel-3.10.0-304.el7 (Luis Goncalves) [1201915]
+- [rt] hwlat_detector: record max diff from outer sample (Clark Williams) [1251570]
+
+* Thu Aug 06 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-303.rt56.175.el7]
+- [rt] merged kernel-3.10.0-303.el7 (Luis Goncalves) [1201915]
+
+* Sat Aug 01 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-302.rt56.174.el7]
+- [rt] merged kernel-3.10.0-302.el7 (Luis Goncalves) [1201915]
+- [rhel-rt] specfile: add logic to create -kvm sub-packages for kernel (Clark Williams) [1245306]
+
+* Thu Jul 30 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-301.rt56.173.el7]
+- [rt] merged kernel-3.10.0-301.el7 (Luis Goncalves) [1201915]
+
+* Mon Jul 27 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-300.rt56.172.el7]
+- [rt] merged kernel-3.10.0-300.el7 (Luis Goncalves) [1201915]
+
+* Thu Jul 23 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-298.rt56.171.el7]
+- [rt] merged kernel-3.10.0-298.el7 (Luis Goncalves) [1201915]
+
+* Wed Jul 22 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-297.rt56.170.el7]
+- [rt] skbuff: Use local_lock instead of disabling interrupts (Steven Rostedt) [1245026]
+
+* Tue Jul 21 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-297.rt56.169.el7]
+- [rt] merged kernel-3.10.0-297.el7 (Luis Goncalves) [1201915]
+
+* Sun Jul 19 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-296.rt56.168.el7]
+- [rt] merged kernel-3.10.0-296.el7 (Luis Goncalves) [1201915]
+- [rt] reverted hrtimer changes introduced in -294 (Luis Goncalves) [1201915]
+
+* Tue Jul 14 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-294.rt56.167.el7]
+- [rt] merged kernel-3.10.0-294.el7 (Luis Goncalves) [1201915]
+
+* Tue Jul 07 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-292.rt56.166.el7]
+- [rt] merged kernel-3.10.0-292.el7 (Luis Goncalves) [1201915]
+
+* Tue Jul 07 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-291.rt56.165.el7]
+- [rt] merged kernel-3.10.0-291.el7 (Luis Goncalves) [1201915]
+
+* Tue Jul 07 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-290.rt56.164.el7]
+- [rhel-rt] fold -virt configs into the production kernel [1201915]
+
+* Mon Jul 06 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-290.rt56.163.el7]
+- [rt] merged kernel-3.10.0-290.el7 (Luis Goncalves) [1201915]
+- backport irq_work changes from 3.18-rt [1240403]
+
+* Mon Jun 29 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-287.rt56.162.el7]
+- [rt] merged kernel-3.10.0-287.el7 (Luis Goncalves) [1201915]
+
+* Fri Jun 26 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-283.rt56.161.el7]
+- [rt] merged kernel-3.10.0-283.el7 (Luis Goncalves) [1201915]
+
+* Wed Jun 24 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-280.rt56.160.el7]
+- [rt] merged kernel-3.10.0-280.el7 (Luis Goncalves) [1201915]
+
+* Tue Jun 23 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-277.rt56.159.el7]
+- [rt] nfs: Use __write_seqcount_begin() version (Steven Rostedt) [1230365]
+- scripts: avoid debuginfo hash collisions on scripts/ [1209952]
+
+* Tue Jun 23 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-277.rt56.158.el7]
+- [rt] merged kernel-3.10.0-277.el7 (Luis Goncalves) [1201915]
+
+* Thu Jun 18 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-269.rt56.157.el7]
+- [rt] merged kernel-3.10.0-269.el7 (Luis Goncalves) [1201915]
+
+* Wed Jun 17 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-268.rt56.156.el7]
+- [rt] merged kernel-3.10.0-268.el7 (Luis Goncalves) [1201915]
+
+* Wed Jun 17 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-267.rt56.155.el7]
+- [rt] merged kernel-3.10.0-267.el7 (Luis Goncalves) [1201915]
+
+* Mon Jun 15 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-264.rt56.154.el7]
+- [rt] merged kernel-3.10.0-264.el7 (Luis Goncalves) [1201915]
+
+* Thu Jun 11 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-262.rt56.153.el7]
+- [rt] fix small regressions introduced during the merge (Luis Goncalves) [1201915]
+
+* Tue Jun 09 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-262.rt56.152.el7]
+- [rt] merged kernel-3.10.0-262.el7 (Luis Goncalves) [1201915]
+
+* Mon Jun 08 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-258.rt56.151.el7]
+- [rt] merged kernel-3.10.0-258.el7 (Luis Goncalves) [1201915]
+
+* Tue Jun 02 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-237.rt56.150.el7]
+- scripts: avoid debuginfo hash collisions on scripts/ [1209952]
+- xfs: Disable percpu SB on PREEMPT_RT_FULL (Steven Rostedt) [1223089]
+
+* Thu Apr 23 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-237.rt56.149.el7]
+- [rt] configs: add the required changes to the -virt kernel [1213866]
+
+* Fri Apr 17 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-237.rt56.148.el7]
+- hrtimer: make hrtimer_start() (almost) never fail (Luiz Capitulino) [1207691]
+- ixgbe: Prevent livelock spinning grabbing ixgbe_qv_lock (Steven Rostedt) [1209610]
+
+* Sun Apr 12 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-237.rt56.147.el7]
+- [rt] rebase to kernel -237 build (Luis Goncalves) [1201915]
+
+* Tue Mar 24 2015 Clark Williams <williams@redhat.com> [3.10.0-234.rt56.146.el7]
+- [rt]: kernel-rt-3.10.0-233.rt56.144.el7 (Clark Williams) [1201915]
+
+* Mon Mar 23 2015 Clark Williams <williams@redhat.com> [3.10.0-233.rt56.145.el7]
+- [rt]: kernel-rt-3.10.0-233.rt56.144.el7 (Clark Williams) [1201915]
+
+* Tue Mar 17 2015 Clark Williams <williams@redhat.com> [3.10.0-232.rt56.144.el7]
+- [rt] rebase to kernel -232 build (Clark Williams) [1200897]
+
+* Fri Mar 13 2015 Clark Williams <williams@redhat.com> [3.10.0-231.rt56.143.el7]
+- [rt] rebase to kernel -231 build and update build infrastructure (Clark Williams) [1200897]
 - sunrpc: don't wait for write before allowing reads from use-gss-proxy file (Jeff Layton)
+
+* Tue Mar 03 2015 Clark Williams <williams@redhat.com> [3.10.0-229.rt56.142]
 - netfilter: fix up incorrect type passed to xt_register_match (Clark Williams)
-- Revert "netfilter: xt_connlimit: remove revision 0" (John Kacur)
+- Revert "netfilter: xt_connlimit: remove revision 0" (John Kacur) [1169755]
 
 * Wed Feb 11 2015 Clark Williams <williams@redhat.com>  [3.10.0-229.rt56.141]
 - [rt] mce: fixed RHEL-RT mis-merge with mce cleanup commit [1191668]
