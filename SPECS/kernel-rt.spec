@@ -2,16 +2,16 @@ Summary: The Linux Realtime kernel
 
 # catch building on Fedora
 %if "%{?dist}" == "" || "0%{?fedora}" != "0"
-%global dist .el7
+%global dist .el7_2
 %endif
 
 %global __spec_install_pre %{___build_pre}
 
 # realtimeN
-%global rtbuild 204
+%global rtbuild 206
 
 # RHEL7 build number
-%global rhel_build 327
+%global rhel_build 327.4.5
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1490,6 +1490,21 @@ fi
 %endif
 
 %changelog
+* Thu Jan 21 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.4.5.rt56.206.el7_2]
+- [rt] merged kernel-3.10.0-327.4.5.el7 [1282591]
+- [security] keys: Fix keyring ref leak in join_session_keyring() (David Howells) [1298037] {CVE-2016-0728}
+
+* Mon Nov 23 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.4.1.rt56.206.el7_2]
+- [rt] merged kernel-3.10.0-327.4.1.el7 [1282591]
+
+* Fri Nov 20 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.3.1.rt56.206.el7_2]
+- [rt] merged kernel-3.10.0-327.3.1.el7 [1282591]
+
+* Mon Nov 16 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.2.1.rt56.205.el7_2]
+- [rt] sfc: Prevent livelock spinning grabbing efx_channel_lock [1282609]
+- [rt] sched/rt: Use IPI to trigger RT task push migration instead of pulling [1282597]
+- [rt] merged kernel-3.10.0-327.2.1.el7 [1282591]
+
 * Thu Oct 29 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.rt56.204.el7]
 - [rt] merged kernel-3.10.0-327.el7 [1201915]
 - [rt] nohz: enable nohz if nohz_full encountered on boot command line [1276071]
