@@ -8,10 +8,10 @@ Summary: The Linux Realtime kernel
 %global __spec_install_pre %{___build_pre}
 
 # realtimeN
-%global rtbuild 206
+%global rtbuild 211
 
 # RHEL7 build number
-%global rhel_build 327.4.5
+%global rhel_build 327.10.1
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1490,9 +1490,27 @@ fi
 %endif
 
 %changelog
-* Thu Jan 21 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.4.5.rt56.206.el7_2]
-- [rt] merged kernel-3.10.0-327.4.5.el7 [1282591]
+* Mon Jan 25 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.10.1.rt56.211.el7_2]
+- [rt] merged kernel-3.10.0-327.10.1.el7 [1282591]
+
+* Wed Jan 20 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.9.1.rt56.210.el7_2]
+- [rt] merged kernel-3.10.0-327.9.1.el7 [1282591]
 - [security] keys: Fix keyring ref leak in join_session_keyring() (David Howells) [1298037] {CVE-2016-0728}
+
+* Tue Jan 12 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.8.1.rt56.209.el7_2]
+- [rt] merged kernel-3.10.0-327.8.1.el7 [1282591]
+
+* Wed Jan 06 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.6.1.rt56.208.el7_2]
+- [rt] merged kernel-3.10.0-327.6.1.el7 [1282591]
+- netpoll: Always take poll_lock when doing polling (Steven Rostedt) [1293230]
+- rcu: Boost rcuc if it has 4 jiffies before splatting (Steven Rostedt) [1293229]
+- softirq: Perform softirqs in local_bh_enable() for a limited amount of time [1293229]
+- Revert "ixgbe: Prevent livelock spinning grabbing ixgbe_qv_lock" [1293230]
+- Revert "ixgbevf: Prevent livelock spinning grabbing ixgbevf_qv_lock" (Clark Williams) [1293230]
+- Revert "sfc: Prevent livelock spinning grabbing efx_channel_lock" [1282609] [1293230]
+
+* Mon Jan 04 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.5.1.rt56.207.el7_2]
+- [rt] merged kernel-3.10.0-327.5.1.el7 [1282591]
 
 * Mon Nov 23 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.4.1.rt56.206.el7_2]
 - [rt] merged kernel-3.10.0-327.4.1.el7 [1282591]
