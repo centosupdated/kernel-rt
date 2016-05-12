@@ -8,12 +8,12 @@ Summary: The Linux Realtime kernel
 %global __spec_install_pre %{___build_pre}
 
 # realtimeN
-%global rtbuild 216
+%global rtbuild 223
 
 # RHEL7 build number
-%global rhel_build 327.13.1
+%global rhel_build 327.18.2
 
-# The preempt RT patch level
+# The preempt RT patch lev2l
 %global rttag rt56
 
 # For a kernel released for public testing, released_kernel should be 1.
@@ -1490,6 +1490,27 @@ fi
 %endif
 
 %changelog
+* Mon Apr 11 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.18.2.rt56.223.el7_2]
+- printk: Prevent console freeze due to out-of-order deadlock [1324767]
+
+* Mon Apr 11 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.18.2.rt56.222.el7_2]
+- [rt] kernel-3.10.0-327.18.2.el7 [1322033]
+
+* Tue Apr 05 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.18.1.rt56.221.el7_2]
+- [rt] kernel-3.10.0-327.18.1.el7 [1322033]
+
+* Fri Apr 01 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.17.1.rt56.220.el7_2]
+- [rt] kernel-3.10.0-327.17.1.el7 [1322033]
+
+* Mon Mar 28 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.16.1.rt56.219.el7_2]
+- [rt] kernel-3.10.0-327.16.1.el7 [1322033]
+
+* Wed Mar 23 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.15.1.rt56.218.el7_2]
+- [rt] kernel-3.10.0-327.15.1.el7 [1322033]
+
+* Wed Mar 23 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.14.1.rt56.217.el7_2]
+- [rt] kernel-3.10.0-327.14.1.el7 [1322033]
+
 * Mon Feb 29 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.13.1.rt56.216.el7_2]
 - [rt] merged kernel-3.10.0-327.13.1.el7 [1311476]
 
