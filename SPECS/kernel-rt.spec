@@ -8,10 +8,10 @@ Summary: The Linux Realtime kernel
 %global __spec_install_pre %{___build_pre}
 
 # realtimeN
-%global rtbuild 223
+%global rtbuild 230
 
 # RHEL7 build number
-%global rhel_build 327.18.2
+%global rhel_build 327.22.2
 
 # The preempt RT patch lev2l
 %global rttag rt56
@@ -1490,6 +1490,31 @@ fi
 %endif
 
 %changelog
+* Thu Jul 09 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.22.2.rt56.230.el7_2]
+- [rt] kernel-3.10.0-327.22.2.el7 [1335747]
+
+* Tue May 17 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.22.1.rt56.228.el7_2]
+- [rt] kernel-3.10.0-327.22.1.el7 [1335747]
+
+* Tue May 10 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.21.1.rt56.227.el7_2]
+- [rt] kernel-3.10.0-327.21.1.el7 [1322033]
+- [rhel-rt] update makefile to handle redhat rt- targets
+- [rt] revert "net: sysrq via icmp" [1331240] {CVE-2016-3707}
+- sched/rt: Hide the push_irq_work_func() declaration [1334459]
+- hpsa: check for a null phys_disk pointer in ioaccel2 path [1335411]
+
+* Mon Apr 25 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.20.1.rt56.226.el7_2]
+- [rt] kernel-3.10.0-327.20.1.el7 [1322033]
+
+* Fri Apr 22 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.19.1.rt56.225.el7_2]
+- time: fix missing 'else' clause in tick_do_update_jiffies64() [1328426]
+- fscache: fix deadlock in page.c (mis-merge) [1327073]
+- [rt] disable CONFIG_SLUB_CPU_PARTIAL by default [1334458]
+- slub: Make cpu partial slab support configurable [1334458]
+
+* Fri Apr 22 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.19.1.rt56.224.el7_2]
+- [rt] kernel-3.10.0-327.19.1.el7 [1322033]
+
 * Mon Apr 11 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.18.2.rt56.223.el7_2]
 - printk: Prevent console freeze due to out-of-order deadlock [1324767]
 
