@@ -8,10 +8,10 @@ Summary: The Linux Realtime kernel
 %global __spec_install_pre %{___build_pre}
 
 # realtimeN
-%global rtbuild 230
+%global rtbuild 234
 
 # RHEL7 build number
-%global rhel_build 327.22.2
+%global rhel_build 327.28.2
 
 # The preempt RT patch lev2l
 %global rttag rt56
@@ -1490,7 +1490,23 @@ fi
 %endif
 
 %changelog
-* Thu Jul 09 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.22.2.rt56.230.el7_2]
+* Fri Jul 22 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.28.2.rt56.234.el7_2]
+- [rhel-rt] config: enable RCU_NOCB_CPU_ALL [1349770]
+
+* Fri Jul 08 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.28.2.rt56.233.el7_2]
+- [rhel-rt] config: modify init/Kconfig so RCU_NOCB_CPUS_ALL can be deselected [1349770]
+
+* Tue Jun 28 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.28.2.rt56.232.el7_2]
+- [rt] kernel-3.10.0-327.28.2.el7 [1350307]
+- [rt] memcontrol: Prevent scheduling while atomic in cgroup code [1347171]
+- [rt] disable CONFIG_RCU_NOCB_CPU_ALL [1349770]
+- [rt] mm: perform lru_add_drain_all() remotely [1348523] (Luiz Capitulino)
+- [rt] locallock: add local_lock_on() [1348523] (Sebastian Andrzej Siewior)
+
+* Mon Jun 27 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.28.1.rt56.231.el7_2]
+- [rt] kernel-3.10.0-327.28.1.el7 [1350307]
+
+* Thu Jun 09 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.22.2.rt56.230.el7_2]
 - [rt] kernel-3.10.0-327.22.2.el7 [1335747]
 
 * Tue May 17 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.22.1.rt56.228.el7_2]
