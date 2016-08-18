@@ -1,17 +1,15 @@
 Summary: The Linux Realtime kernel
 
-# catch building on Fedora
-%if "%{?dist}" == "" || "0%{?fedora}" != "0"
-%global dist .el7_2
-%endif
+# Force dist as .el7 to override the buildsystem preference
+%global dist .el7
 
 %global __spec_install_pre %{___build_pre}
 
 # realtimeN
-%global rtbuild 234
+%global rtbuild 235
 
 # RHEL7 build number
-%global rhel_build 327.28.2
+%global rhel_build 327.28.3
 
 # The preempt RT patch lev2l
 %global rttag rt56
@@ -1490,6 +1488,11 @@ fi
 %endif
 
 %changelog
+* Mon Aug 15 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.28.3.rt56.235.el7]
+- [rt] kernel-3.10.0-327.28.3.el7 [1350307]
+- [rt] use .el7 as the kernel sufix (instead of .el7_2) [1350307]
+- [net] fix challenge ACK counter information disclosure [1355618] {CVE-2016-5696}
+
 * Fri Jul 22 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.28.2.rt56.234.el7_2]
 - [rhel-rt] config: enable RCU_NOCB_CPU_ALL [1349770]
 
