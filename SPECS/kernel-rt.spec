@@ -6,10 +6,10 @@ Summary: The Linux Realtime kernel
 %global __spec_install_pre %{___build_pre}
 
 # realtimeN
-%global rtbuild 235
+%global rtbuild 237
 
 # RHEL7 build number
-%global rhel_build 327.28.3
+%global rhel_build 327.36.1
 
 # The preempt RT patch lev2l
 %global rttag rt56
@@ -1488,6 +1488,12 @@ fi
 %endif
 
 %changelog
+* Wed Aug 17 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.36.1.rt56.237.el7]
+- [rt] kernel-3.10.0-327.36.1.el7 [1366538]
+
+* Mon Aug 15 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.35.1.rt56.236.el7]
+- [rt] kernel-3.10.0-327.35.1.el7 [1366538]
+
 * Mon Aug 15 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.28.3.rt56.235.el7]
 - [rt] kernel-3.10.0-327.28.3.el7 [1350307]
 - [rt] use .el7 as the kernel sufix (instead of .el7_2) [1350307]
