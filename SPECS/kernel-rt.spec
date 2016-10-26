@@ -6,10 +6,10 @@ Summary: The Linux Realtime kernel
 %global __spec_install_pre %{___build_pre}
 
 # realtimeN
-%global rtbuild 237
+%global rtbuild 238
 
 # RHEL7 build number
-%global rhel_build 327.36.1
+%global rhel_build 327.36.3
 
 # The preempt RT patch lev2l
 %global rttag rt56
@@ -1488,6 +1488,11 @@ fi
 %endif
 
 %changelog
+* Thu Oct 20 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.36.3.rt56.238.el7]
+- [rt] kernel-3.10.0-327.36.3.el7 [1366538]
+- [mm] remove gup_flags FOLL_WRITE games from __get_user_pages() (Alexander Gordeev) [1385126] {CVE-2016-5195}
+- [net] add recursion limit to GRO (Sabrina Dubroca) {CVE-2016-7039}
+
 * Wed Aug 17 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.36.1.rt56.237.el7]
 - [rt] kernel-3.10.0-327.36.1.el7 [1366538]
 
