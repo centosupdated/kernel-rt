@@ -1,17 +1,22 @@
+# We have to override the new %%install behavior because, well... the kernel is special.
+%global __spec_install_pre %{___build_pre}
+
 Summary: The Linux Realtime kernel
 
-# Force dist as .el7 to override the buildsystem preference
+# catch building on Fedora
+%if "%{?dist}" == "" || "0%{?fedora}" != "0"
 %global dist .el7
+%endif
 
 %global __spec_install_pre %{___build_pre}
 
 # realtimeN
-%global rtbuild 238
+%global rtbuild 420
 
 # RHEL7 build number
-%global rhel_build 327.36.3
+%global rhel_build 514
 
-# The preempt RT patch lev2l
+# The preempt RT patch level
 %global rttag rt56
 
 # For a kernel released for public testing, released_kernel should be 1.
@@ -50,7 +55,7 @@ Summary: The Linux Realtime kernel
 
 
 # Verbose output?
-#%%global verbose V=1
+# %%global verbose V=1
 
 # use dracut or mkinitrd?
 %global use_dracut    %{with dracut}
@@ -67,7 +72,6 @@ Summary: The Linux Realtime kernel
 %global rhel 1
 %if %{rhel}
 %global distro_build  0
-### %%global signmodules 1
 %global signmodules 1
 %else
 # fedora_build defines which build revision of this kernel version we're
@@ -118,19 +122,23 @@ Summary: The Linux Realtime kernel
 # should we do C=1 builds with sparse
 %global with_sparse	%{?_with_sparse:      1} %{?!_with_sparse:      0}
 
-%global pkg_release_simple %{rhel_build}.%{rttag}.%{rtbuild}
+%global pkg_release_simple %{rhel_build}%{?buildid}.%{rttag}.%{rtbuild}
 
-%global pkg_release %{pkg_release_simple}%{?buildid}%{?dist}
+%global pkg_release %{pkg_release_simple}%{?dist}
 
 %global KVERREL %{rpmversion}-%{pkg_release}.%{_target_cpu}
 
 # The kernel tarball/base version
 %global kversion %{rpmversion}
 
+%define with_gcov %{?_with_gcov: 1} %{?!_with_gcov: 0}
+
 %global make_target bzImage
 
+%global KVRA %{version}-%{release}.%{_target_cpu}
 %global hdrarch %_target_cpu
 %global asmarch %_target_cpu
+%global cross_target %{_target_cpu}
 
 %if !%{builddebuginfo}
 %global _enable_debug_packages 0
@@ -210,14 +218,14 @@ Summary: The Linux Realtime kernel
 %define listnewconfig_fail 1
 
 # To temporarily exclude an architecture from being built, add it to
-# %%nobuildarches. Do _NOT_ use the ExclusiveArch: line, because if we
+# %nobuildarches. Do _NOT_ use the ExclusiveArch: line, because if we
 # don't build kernel-headers then the new build system will no longer let
 # us use the previous build of that package -- it'll just be completely AWOL.
 # Which is a BadThing(tm).
 
 # We don't build a kernel on i386; we only do kernel-headers there,
 # and we no longer build for 31bit S390. Same for 32bit sparc and arm.
-%global nobuildarches i386 i586 i686 s390 sparc sparc64 ppc ia64 %{arm} noarch
+%global nobuildarches i386 i586 i686 s390 sparc sparc64 ppc ppc64le ia64 aarch64 noarch
 
 %ifarch %nobuildarches
 %global buildrt 0
@@ -271,6 +279,7 @@ Summary: The Linux Realtime kernel
 # macros defined above.
 #
 %define kernel_reqprovconf \
+Provides: installonlypkg(kernel) = %{rpmversion}-%{pkg_release}\
 Provides: kernel = %{rpmversion}-%{pkg_release}\
 Provides: kernel-%{_target_cpu} = %{rpmversion}-%{pkg_release}%{?1:.%{1}}\
 Provides: kernel-drm = 4.3.0\
@@ -304,7 +313,7 @@ Release: %{pkg_release}
 # SET %%nobuildarches (ABOVE) INSTEAD
 ExclusiveArch: noarch x86_64
 ExclusiveOS: Linux
-Provides: kernel-rt = %{rpmversion}
+Provides: installonlypkg(kernel-rt) = %{rpmversion}
 Provides: kernel-rt-drm = 4.3.0
 Provides: kernel-rt-%{_target_cpu} = %{rpmversion}-%{pkg_release}
 
@@ -322,6 +331,7 @@ BuildRequires: gcc >= 3.4.2, binutils >= 2.12, redhat-rpm-config
 BuildRequires: hostname, net-tools, patchutils, rpm-build >= 4.8.0-7, bc
 BuildRequires: openssl
 BuildRequires: hmaccalc
+BuildRequires: elfutils-libelf-devel
 %ifarch x86_64
 BuildRequires: pesign >= 0.109-4
 %endif
@@ -396,8 +406,9 @@ BuildRoot: %{_tmppath}/kernel-%{KVERREL}-root
 
 # Override find_provides to use a script that provides "kernel(symbol) = hash".
 # Pass path of the RPM temp dir containing kabideps to find-provides script.
+# Note: double '%%' was used to prevent macro expansion in comments
 # %%global _use_internal_dependency_generator 0
-# %%global __find_provides %_sourcedir/find-provides %{_tmppath}
+# %%global __find_provides %%_sourcedir/find-provides %%{_tmppath}
 # %%global __find_requires /usr/lib/rpm/redhat/find-requires kernel
 
 %description
@@ -478,8 +489,10 @@ shipped in each kernel image subpackage.
 Summary: KVM modules for package %{name}%{?1:-%{1}}\
 Group: System Environment/Kernel\
 Requires: %{name} = %{version}-%{release}\
+Provides: installonlypkg(kernel-rt-kvm) = %{version}-%{release}\
+Provides: kernel-rt%{?1:-%{1}}-kvm = %{version}-%{release}%{?1:.%{1}}\
+Provides: kernel-rt-kvm-%{_target_cpu} = %{version}-%{release}%{?1:.%{1}}\
 AutoReq: no\
-Provides: %{name}%{?1:-%{1}}-kvm = %{version}-%{release}\
 %description -n %{name}%{?1:-%{1}}-kvm\
 This package provides KVM modules for package %{name}%{?1:-%{1}}.\
 %{nil}
@@ -525,9 +538,9 @@ This is required to use SystemTap with %{name}%{?1:%{1}}-%{KVERREL}.\
 %package %{?1:%{1}-}devel\
 Summary: Development package for building kernel modules to match the %{?2:%{2} }kernel\
 Group: System Environment/Kernel\
+Provides: installonlypkg(kernel-rt-devel) = %{version}-%{release}%{?1:.%{1}}\
 Provides: kernel-rt%{?1:-%{1}}-devel-%{_target_cpu} = %{version}-%{release}\
 Provides: kernel-rt-devel-%{_target_cpu} = %{version}-%{release}%{?1:.%{1}}\
-Provides: kernel-rt-devel = %{version}-%{release}%{?1:.%{1}}\
 Provides: kernel-rt-devel-uname-r = %{KVERREL}%{?1:.%{1}}\
 AutoReqProv: no\
 Requires(pre): /usr/bin/find\
@@ -680,7 +693,7 @@ esac
 if [ ! -d kernel-%{kversion}/vanilla-%{kversion}/ ]; then
 	rm -f pax_global_header;
 %setup -q -n kernel-%{kversion} -c
-	mv %{name}-%{rpmversion}-%{pkg_release_simple}%{dist} vanilla-%{kversion};
+	mv %{name}-%{rpmversion}-%{pkg_release_simple} vanilla-%{kversion};
 else
 	cd kernel-%{kversion}/;
 fi
@@ -823,9 +836,11 @@ BuildKernel() {
     # hack to help solving the debuginfo hash collision
     export KernelVer
 
-    make -s ARCH=$Arch %{oldconfig_target} > /dev/null
-    make -s ARCH=$Arch %{?verbose} %{?_smp_mflags} $MakeTarget %{?sparse_mflags}
-    make -s ARCH=$Arch %{?verbose} %{?_smp_mflags} modules %{?sparse_mflags} || exit 1
+    make -s %{?cross_opts} ARCH=$Arch %{oldconfig_target} > /dev/null
+    make -s %{?cross_opts} ARCH=$Arch %{?verbose} %{?_smp_mflags} KCFLAGS="%{?kcflags}" WITH_GCOV="%{?with_gcov}" $MakeTarget %{?sparse_mflags}
+    if [ "$Flavour" != "kdump" ]; then
+        make -s %{?cross_opts} ARCH=$Arch %{?verbose} %{?_smp_mflags} KCFLAGS="%{?kcflags}" WITH_GCOV="%{?with_gcov}" modules %{?sparse_mflags} || exit 1
+    fi
 
 %if %{buildrt}
 %if %{buildperf}
@@ -911,6 +926,7 @@ BuildKernel() {
     # TODO: figure out of we need this or not
     rm -rf $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/MRG
 
+    cp Module.symvers $RPM_BUILD_ROOT/lib/modules/$KernelVer/build
     cp System.map $RPM_BUILD_ROOT/lib/modules/$KernelVer/build
     if [ -s Module.markers ]; then
       cp Module.markers $RPM_BUILD_ROOT/lib/modules/$KernelVer/build
@@ -936,26 +952,22 @@ BuildKernel() {
     rm -f $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/scripts/pnmtologo
 
     if [ -d arch/%{asmarch}/include ]; then
-          cp -a --parents arch/%{asmarch}/include $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/
+      cp -a --parents arch/%{asmarch}/include $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/
     fi
-    mkdir -p $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/include
-    cd include
-    cp -a $(echo * | sed -e 's/^asm$//') $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/include
-    #cp -a acpi config crypto keys linux math-emu media mtd net pcmcia rdma rxrpc scsi sound trace video drm asm-generic generated xen $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/include
-    if [ -L asm ]; then
-      asmdir=$(readlink asm)
-      cp -a $asmdir $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/include/
-      pushd $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/include
-      ln -s $asmdir asm
-      popd
+    cp -a include $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/include
+
+    # copy objtool for kernel-rt-devel (needed for building external modules)
+    if grep -q CONFIG_STACK_VALIDATION=y .config; then
+      mkdir -p $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/tools/objtool
+      cp -a tools/objtool/objtool $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/tools/objtool
     fi
-    # Make sure the Makefile and vermagic.h have a matching timestamp so that
+
+    # Make sure the Makefile and version.h have a matching timestamp so that
     # external modules can be built
-    touch -r $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/Makefile $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/include/linux/vermagic.h
-    touch -r $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/.config $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/include/linux/autoconf.h
+    touch -r $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/Makefile $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/include/generated/uapi/linux/version.h
+    touch -r $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/.config $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/include/generated/autoconf.h
     # Copy .config to include/config/auto.conf so "make prepare" is unnecessary.
     cp $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/.config $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/include/config/auto.conf
-    cd ..
 
     #
     # save the vmlinux file for kernel debugging into the kernel-debuginfo rpm
@@ -998,9 +1010,7 @@ BuildKernel() {
       /sbin/modinfo -l $i >> modinfo
     done < modnames
 
-    egrep -v \
-    	  'GPL( v2)?$|Dual BSD/GPL$|Dual MPL/GPL$|GPL and additional rights$' \
-	  modinfo && exit 1
+    grep -E -v 'GPL( v2)?$|Dual BSD/GPL$|Dual MPL/GPL$|GPL and additional rights$' modinfo && exit 1
 
     rm -f modinfo modnames
 
@@ -1013,7 +1023,7 @@ BuildKernel() {
     cp signing_key.x509 signing_key.x509.sign${Flavour:+.${Flavour}}
 
     # remove files that will be auto generated by depmod at rpm -i time
-    for i in alias alias.bin ccwmap dep dep.bin ieee1394map inputmap isapnpmap ofmap pcimap seriomap symbols symbols.bin usbmap
+    for i in alias alias.bin builtin.bin ccwmap dep dep.bin ieee1394map inputmap isapnpmap ofmap pcimap seriomap symbols symbols.bin usbmap softdep devname
     do
       rm -f $RPM_BUILD_ROOT/lib/modules/$KernelVer/modules.$i
     done
@@ -1024,6 +1034,9 @@ BuildKernel() {
     ln -sf ../../../..$DevelDir $RPM_BUILD_ROOT/lib/modules/$KernelVer/build
     # copy Module.symvers
     cp Module.symvers $RPM_BUILD_ROOT/$DevelDir
+
+    # prune junk from kernel-devel
+    find $RPM_BUILD_ROOT/usr/src/kernels -name ".*.cmd" -exec rm -f {} \;
 }
 
 ###
@@ -1042,8 +1055,8 @@ cd linux-%{kversion}.%{_target_cpu}
 # variables set in the specfile during the RPM build process.
 #
 # Commit 32b3809 was reverted and the new solution will be applying
-# those changes at the %%build section of the specfile.
-patch -p1 < $RPM_SOURCE_DIR/avoid-debuginfo-hash-collision-scripts.patch > /dev/null
+# those changes at the %build section of the specfile.
+patch -p1 < $RPM_SOURCE_DIR/avoid-debuginfo-hash-collision-scripts.patch
 
 %if %{builddebug}
 BuildKernel %make_target %kernel_image debug
@@ -1057,6 +1070,7 @@ BuildKernel %make_target %kernel_image trace
 BuildKernel %make_target %kernel_image vanilla
 %endif
 
+# maybe %if %{buildrt}
 %if %{buildrt}
 BuildKernel %make_target %kernel_image
 %endif
@@ -1331,7 +1345,7 @@ depmod %{KVERREL}%{?1:.%{1}} || exit $?\
 %kernel_kvm_variant_postun
 
 %if %{with debug}
-# kernel-rt-debug %%post script
+# kernel-rt-debug %post script
 %kernel_variant_preun debug
 %kernel_variant_post -v debug
 %kernel_kvm_variant_post debug
@@ -1339,7 +1353,7 @@ depmod %{KVERREL}%{?1:.%{1}} || exit $?\
 %endif
 
 %if %{with trace}
-# kernel-rt-trace %%post script
+# kernel-rt-trace %post script
 %kernel_variant_preun trace
 %kernel_variant_post -v trace
 %kernel_kvm_variant_post trace
@@ -1347,7 +1361,7 @@ depmod %{KVERREL}%{?1:.%{1}} || exit $?\
 %endif
 
 %if %{with vanilla}
-# kernel-rt-vanilla %%post script
+# kernel-rt-vanilla %post script
 %kernel_variant_preun vanilla
 %kernel_variant_post -v vanilla
 %kernel_kvm_variant_post vanilla
@@ -1488,133 +1502,746 @@ fi
 %endif
 
 %changelog
-* Thu Oct 20 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.36.3.rt56.238.el7]
-- [rt] kernel-3.10.0-327.36.3.el7 [1366538]
-- [mm] remove gup_flags FOLL_WRITE games from __get_user_pages() (Alexander Gordeev) [1385126] {CVE-2016-5195}
-- [net] add recursion limit to GRO (Sabrina Dubroca) {CVE-2016-7039}
+* Wed Oct 19 2016 Clark Williams <williams@redhat.com> [3.10.0-514.rt56.420.el7]
+- [rt] kernel-rt-3.10.0-514.rt56.420.el7 (Clark Williams) [1280494]
 
-* Wed Aug 17 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.36.1.rt56.237.el7]
-- [rt] kernel-3.10.0-327.36.1.el7 [1366538]
+* Wed Oct 12 2016 Clark Williams <williams@redhat.com> [3.10.0-513.rt56.419.el7]
+- [rt] kernel-rt-3.10.0-513.rt56.419.el7 (Clark Williams) [1280494]
 
-* Mon Aug 15 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.35.1.rt56.236.el7]
-- [rt] kernel-3.10.0-327.35.1.el7 [1366538]
+* Sat Oct 01 2016 Clark Williams <williams@redhat.com> [3.10.0-512.rt56.418.el7]
+- [rt] kernel-rt-3.10.0-512.rt56.418.el7 (Clark Williams) [1280494]
 
-* Mon Aug 15 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.28.3.rt56.235.el7]
-- [rt] kernel-3.10.0-327.28.3.el7 [1350307]
-- [rt] use .el7 as the kernel sufix (instead of .el7_2) [1350307]
-- [net] fix challenge ACK counter information disclosure [1355618] {CVE-2016-5696}
+* Fri Sep 30 2016 Clark Williams <williams@redhat.com> [3.10.0-511.rt56.417.el7]
+- [rt] kernel-rt-3.10.0-511.rt56.417.el7 (Clark Williams) [1280494]
+- time: fix missing 'else' clause in tick_do_update_jiffies64() (Clark Williams) [1327301]
 
-* Fri Jul 22 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.28.2.rt56.234.el7_2]
-- [rhel-rt] config: enable RCU_NOCB_CPU_ALL [1349770]
+* Thu Sep 29 2016 Clark Williams <williams@redhat.com> [3.10.0-511.rt56.416.el7]
+- [rt] kernel-rt-3.10.0-511.rt56.416.el7 (Clark Williams) [1280494]
+- [rt] fixed missing patch hunk from rcu stall fix [1292927] (Clark Williams)
 
-* Fri Jul 08 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.28.2.rt56.233.el7_2]
-- [rhel-rt] config: modify init/Kconfig so RCU_NOCB_CPUS_ALL can be deselected [1349770]
+* Wed Sep 21 2016 Clark Williams <williams@redhat.com> [3.10.0-510.rt56.415.el7]
+- [rt] kernel-rt-3.10.0-510.rt56.415.el7 (Clark Williams) [1280494]
 
-* Tue Jun 28 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.28.2.rt56.232.el7_2]
-- [rt] kernel-3.10.0-327.28.2.el7 [1350307]
-- [rt] memcontrol: Prevent scheduling while atomic in cgroup code [1347171]
-- [rt] disable CONFIG_RCU_NOCB_CPU_ALL [1349770]
-- [rt] mm: perform lru_add_drain_all() remotely [1348523] (Luiz Capitulino)
-- [rt] locallock: add local_lock_on() [1348523] (Sebastian Andrzej Siewior)
+* Tue Sep 20 2016 Clark Williams <williams@redhat.com> [3.10.0-509.rt56.414.el7]
+- [rt] kernel-rt-3.10.0-509.rt56.414.el7 (Clark Williams) [1280494]
+- [rt] conditionalize swap reference on CONFIG_TRANSPARENT_HUGEPAGE (Clark Williams)
 
-* Mon Jun 27 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.28.1.rt56.231.el7_2]
-- [rt] kernel-3.10.0-327.28.1.el7 [1350307]
+* Mon Sep 19 2016 Clark Williams <williams@redhat.com> [3.10.0-508.rt56.413.el7]
+- [rt] kernel-rt-3.10.0-508.rt56.413.el7 (Clark Williams) [1280494]
 
-* Thu Jun 09 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.22.2.rt56.230.el7_2]
-- [rt] kernel-3.10.0-327.22.2.el7 [1335747]
+* Thu Sep 15 2016 Clark Williams <williams@redhat.com> [3.10.0-507.rt56.412.el7]
+- [rt] kernel-rt-3.10.0-507.rt56.412.el7 (Clark Williams) [1280494]
 
-* Tue May 17 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.22.1.rt56.228.el7_2]
-- [rt] kernel-3.10.0-327.22.1.el7 [1335747]
+* Tue Sep 13 2016 Clark Williams <williams@redhat.com> [3.10.0-506.rt56.411.el7]
+- [rt] kernel-rt-3.10.0-506.rt56.411.el7 (Clark Williams) [1280494]
 
-* Tue May 10 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.21.1.rt56.227.el7_2]
-- [rt] kernel-3.10.0-327.21.1.el7 [1322033]
-- [rhel-rt] update makefile to handle redhat rt- targets
-- [rt] revert "net: sysrq via icmp" [1331240] {CVE-2016-3707}
-- sched/rt: Hide the push_irq_work_func() declaration [1334459]
-- hpsa: check for a null phys_disk pointer in ioaccel2 path [1335411]
+* Mon Sep 12 2016 Clark Williams <williams@redhat.com> [3.10.0-505.rt56.410.el7]
+- [rt] kernel-rt-3.10.0-505.rt56.410.el7 (Clark Williams) [1280494]
+- fork: avoid thundering herd in tasklist_read_lock() (root) [1374515]
+- rtmutex: Make wait_lock irq safe (Thomas Gleixner) [1374515]
+- sched/rt: Avoid sending an IPI to a CPU already doing a push (Steven Rostedt)
 
-* Mon Apr 25 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.20.1.rt56.226.el7_2]
-- [rt] kernel-3.10.0-327.20.1.el7 [1322033]
+* Tue Sep 06 2016 Clark Williams <williams@redhat.com> [3.10.0-505.rt56.409.el7]
+- [rt] kernel-rt-3.10.0-505.rt56.409.el7 (Clark Williams) [1280494]
+- spi: spi-gpio: Fix compiler warning when building for 64 bit systems (Torsten Fleischer)
 
-* Fri Apr 22 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.19.1.rt56.225.el7_2]
-- time: fix missing 'else' clause in tick_do_update_jiffies64() [1328426]
-- fscache: fix deadlock in page.c (mis-merge) [1327073]
-- [rt] disable CONFIG_SLUB_CPU_PARTIAL by default [1334458]
-- slub: Make cpu partial slab support configurable [1334458]
+* Tue Sep 06 2016 Clark Williams <williams@redhat.com> [3.10.0-504.rt56.408.el7]
+- [rt] kernel-rt-3.10.0-504.rt56.408.el7 (Clark Williams) [1280494]
+- [rt] use per-cpu locked var update in __lru_cache_activate_page() (Clark Williams)
 
-* Fri Apr 22 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.19.1.rt56.224.el7_2]
-- [rt] kernel-3.10.0-327.19.1.el7 [1322033]
+* Mon Sep 05 2016 Clark Williams <williams@redhat.com> [3.10.0-504.rt56.407.el7]
+- [rt] kernel-rt-3.10.0-504.rt56.407.el7 (Clark Williams) [1280494]
 
-* Mon Apr 11 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.18.2.rt56.223.el7_2]
-- printk: Prevent console freeze due to out-of-order deadlock [1324767]
+* Sun Sep 04 2016 Clark Williams <williams@redhat.com> [3.10.0-503.rt56.406.el7]
+- [rt] kernel-rt-3.10.0-503.rt56.406.el7 (Clark Williams) [1280494]
 
-* Mon Apr 11 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.18.2.rt56.222.el7_2]
-- [rt] kernel-3.10.0-327.18.2.el7 [1322033]
+* Sat Sep 03 2016 Clark Williams <williams@redhat.com> [3.10.0-503.rt56.405.el7]
+- [rt] kernel-rt-3.10.0-503.rt56.405.el7 (Clark Williams) [1280494]
 
-* Tue Apr 05 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.18.1.rt56.221.el7_2]
-- [rt] kernel-3.10.0-327.18.1.el7 [1322033]
+* Fri Sep 02 2016 Clark Williams <williams@redhat.com> [3.10.0-502.rt56.404.el7]
+- [rt] kernel-rt-3.10.0-502.rt56.404.el7 (Clark Williams) [1280494]
 
-* Fri Apr 01 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.17.1.rt56.220.el7_2]
-- [rt] kernel-3.10.0-327.17.1.el7 [1322033]
+* Fri Sep 02 2016 Clark Williams <williams@redhat.com> [3.10.0-501.rt56.403.el7]
+- [rt] kernel-rt-3.10.0-501.rt56.403.el7 (Clark Williams) [1280494]
 
-* Mon Mar 28 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.16.1.rt56.219.el7_2]
-- [rt] kernel-3.10.0-327.16.1.el7 [1322033]
+* Tue Aug 30 2016 Clark Williams <williams@redhat.com> [3.10.0-500.rt56.402.el7]
+- [rt] kernel-rt-3.10.0-500.rt56.402.el7 (Clark Williams) [1280494]
 
-* Wed Mar 23 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.15.1.rt56.218.el7_2]
-- [rt] kernel-3.10.0-327.15.1.el7 [1322033]
+* Tue Aug 30 2016 Clark Williams <williams@redhat.com> [3.10.0-499.rt56.401.el7]
+- [rt] kernel-rt-3.10.0-499.rt56.401.el7 (Clark Williams) [1280494]
 
-* Wed Mar 23 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.14.1.rt56.217.el7_2]
-- [rt] kernel-3.10.0-327.14.1.el7 [1322033]
+* Mon Aug 29 2016 Clark Williams <williams@redhat.com> [3.10.0-498.rt56.400.el7]
+- [rt] kernel-rt-3.10.0-498.rt56.400.el7 (Clark Williams) [1280494]
 
-* Mon Feb 29 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.13.1.rt56.216.el7_2]
-- [rt] merged kernel-3.10.0-327.13.1.el7 [1311476]
+* Fri Aug 26 2016 Clark Williams <williams@redhat.com> [3.10.0-497.rt56.399.el7]
+- [rt] kernel-rt-3.10.0-497.rt56.399.el7 (Clark Williams) [1280494]
 
-* Fri Feb 26 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.12.1.rt56.215.el7_2]
-- [rt] softirq: split timer softirqs out of ksoftirqd (1306962)
+* Fri Aug 26 2016 Clark Williams <williams@redhat.com> [3.10.0-496.rt56.398.el7]
+- [rt] kernel-rt-3.10.0-496.rt56.398.el7 (Clark Williams) [1280494]
 
-* Wed Feb 24 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.12.1.rt56.214.el7_2]
-- [rt] merged kernel-3.10.0-327.12.1.el7 [1311476]
-- [rt] fix: scheduling while in atomic on mount rootfs (Daniel Bristot)[1304862]
-- [rt] fcoe: fix mismatch of get_cpu() and put_cpu_light() (Steven Rostedt) [1306958]
+* Tue Aug 23 2016 Clark Williams <williams@redhat.com> [3.10.0-495.rt56.397.el7]
+- [rt] kernel-rt-3.10.0-495.rt56.397.el7 (Clark Williams) [1280494]
 
-* Fri Jan 29 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.11.1.rt56.213.el7_2]
-- [rt] merged kernel-3.10.0-327.11.1.el7 [1282591]
+* Mon Aug 22 2016 Clark Williams <williams@redhat.com> [3.10.0-494.rt56.396.el7]
+- [rt] kernel-rt-3.10.0-494.rt56.396.el7 (Clark Williams) [1280494]
 
-* Tue Jan 26 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.10.2.rt56.212.el7_2]
-- [rt] merged kernel-3.10.0-327.10.2.el7 [1282591]
+* Wed Aug 17 2016 Clark Williams <williams@redhat.com> [3.10.0-493.rt56.395.el7]
+- [rt] kernel-rt-3.10.0-493.rt56.395.el7 (Clark Williams) [1280494]
+- [rt] update specfile to make it closer to RHEL logic (Clark Williams) [1367256]
 
-* Mon Jan 25 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.10.1.rt56.211.el7_2]
-- [rt] merged kernel-3.10.0-327.10.1.el7 [1282591]
+* Wed Aug 17 2016 Clark Williams <williams@redhat.com> [3.10.0-493.rt56.394.el7]
+- [rt] kernel-rt-3.10.0-493.rt56.394.el7 (Clark Williams) [1280494]
 
-* Wed Jan 20 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.9.1.rt56.210.el7_2]
-- [rt] merged kernel-3.10.0-327.9.1.el7 [1282591]
-- [security] keys: Fix keyring ref leak in join_session_keyring() (David Howells) [1298037] {CVE-2016-0728}
+* Tue Aug 16 2016 Clark Williams <williams@redhat.com> [3.10.0-493.rt56.393.el7]
+- [rt] kernel-rt-3.10.0-493.rt56.393.el7 (Clark Williams) [1280494]
+- [rt] tracing: clean up hwlat_tracer port (Clark Williams) [1366033]
+- tracing: fix hwlat_tracer for RHEL-RT (Clark Williams)
 
-* Tue Jan 12 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.8.1.rt56.209.el7_2]
-- [rt] merged kernel-3.10.0-327.8.1.el7 [1282591]
+* Mon Aug 15 2016 Clark Williams <williams@redhat.com> [3.10.0-492.rt56.392.el7]
+- [rt] kernel-rt-3.10.0-492.rt56.392.el7 (Clark Williams) [1280494]
 
-* Wed Jan 06 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.6.1.rt56.208.el7_2]
-- [rt] merged kernel-3.10.0-327.6.1.el7 [1282591]
-- netpoll: Always take poll_lock when doing polling (Steven Rostedt) [1293230]
-- rcu: Boost rcuc if it has 4 jiffies before splatting (Steven Rostedt) [1293229]
-- softirq: Perform softirqs in local_bh_enable() for a limited amount of time [1293229]
-- Revert "ixgbe: Prevent livelock spinning grabbing ixgbe_qv_lock" [1293230]
-- Revert "ixgbevf: Prevent livelock spinning grabbing ixgbevf_qv_lock" (Clark Williams) [1293230]
-- Revert "sfc: Prevent livelock spinning grabbing efx_channel_lock" [1282609] [1293230]
+* Sun Aug 14 2016 Clark Williams <williams@redhat.com> [3.10.0-491.rt56.391.el7]
+- [rt] kernel-rt-3.10.0-491.rt56.391.el7 (Clark Williams) [1280494]
 
-* Mon Jan 04 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.5.1.rt56.207.el7_2]
-- [rt] merged kernel-3.10.0-327.5.1.el7 [1282591]
+* Thu Aug 11 2016 Clark Williams <williams@redhat.com> [3.10.0-490.rt56.390.el7]
+- [rt] kernel-rt-3.10.0-490.rt56.390.el7 (Clark Williams) [1280494]
 
-* Mon Nov 23 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.4.1.rt56.206.el7_2]
-- [rt] merged kernel-3.10.0-327.4.1.el7 [1282591]
+* Thu Aug 11 2016 Clark Williams <williams@redhat.com> [3.10.0-489.rt56.389.el7]
+- [rt] kernel-rt-3.10.0-489.rt56.389.el7 (Clark Williams) [1280494]
+- tracing: change hwlat to not use trace_handle_return() (Clark Williams) [1366033]
+- tracing: Add NMI tracing in hwlat detector ("Steven Rostedt (Red Hat)")
+- tracing: Have hwlat trace migrate across tracing_cpumask CPUs ("Steven Rostedt (Red Hat)") [1366033]
+- tracing: Add documentation for hwlat_detector tracer (Jon Masters) [1366033]
+- tracing: Added hardware latency tracer (Clark Williams) [1366033]
 
-* Fri Nov 20 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.3.1.rt56.206.el7_2]
-- [rt] merged kernel-3.10.0-327.3.1.el7 [1282591]
+* Mon Aug 08 2016 Clark Williams <williams@redhat.com> [3.10.0-489.rt56.388.el7]
+- [rt] kernel-rt-3.10.0-489.rt56.388.el7 (Clark Williams) [1280494]
 
-* Mon Nov 16 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.2.1.rt56.205.el7_2]
-- [rt] sfc: Prevent livelock spinning grabbing efx_channel_lock [1282609]
-- [rt] sched/rt: Use IPI to trigger RT task push migration instead of pulling [1282597]
-- [rt] merged kernel-3.10.0-327.2.1.el7 [1282591]
+* Mon Aug 08 2016 Clark Williams <williams@redhat.com> [3.10.0-488.rt56.387.el7]
+- [rt] kernel-rt-3.10.0-488.rt56.387.el7 (Clark Williams) [1280494]
+
+* Mon Aug 08 2016 Clark Williams <williams@redhat.com> [3.10.0-487.rt56.386.el7]
+- [rt] kernel-rt-3.10.0-487.rt56.386.el7 (Clark Williams) [1280494]
+
+* Mon Aug 08 2016 Clark Williams <williams@redhat.com> [3.10.0-486.rt56.385.el7]
+- [rt] kernel-rt-3.10.0-486.rt56.385.el7 (Clark Williams) [1280494]
+
+* Fri Aug 05 2016 Clark Williams <williams@redhat.com> [3.10.0-485.rt56.384.el7]
+- [rt] kernel-rt-3.10.0-485.rt56.384.el7 (Clark Williams) [1280494]
+
+* Wed Aug 03 2016 Clark Williams <williams@redhat.com> [3.10.0-484.rt56.383.el7]
+- [rt] kernel-rt-3.10.0-484.rt56.383.el7 (Clark Williams) [1280494]
+
+* Wed Aug 03 2016 Clark Williams <williams@redhat.com> [3.10.0-483.rt56.382.el7]
+- [rt] kernel-rt-3.10.0-483.rt56.382.el7 (Clark Williams) [1280494]
+
+* Tue Aug 02 2016 Clark Williams <williams@redhat.com> [3.10.0-482.rt56.381.el7]
+- [rt] kernel-rt-3.10.0-482.rt56.381.el7 (Clark Williams) [1280494]
+
+* Tue Aug 02 2016 Clark Williams <williams@redhat.com> [3.10.0-482.rt56.380.el7]
+- [rt] kernel-rt-3.10.0-482.rt56.380.el7 (Clark Williams) [1280494]
+
+* Wed Jul 27 2016 Clark Williams <williams@redhat.com> [3.10.0-481.rt56.379.el7]
+- [rt] kernel-rt-3.10.0-481.rt56.379.el7 (Clark Williams) [1280494]
+
+* Wed Jul 27 2016 Clark Williams <williams@redhat.com> [3.10.0-480.rt56.378.el7]
+- [rt] kernel-rt-3.10.0-480.rt56.378.el7 (Clark Williams) [1280494]
+
+* Tue Jul 26 2016 Clark Williams <williams@redhat.com> [3.10.0-479.rt56.377.el7]
+- [rt] kernel-rt-3.10.0-479.rt56.377.el7 (Clark Williams) [1280494]
+
+* Sun Jul 24 2016 Clark Williams <williams@redhat.com> [3.10.0-478.rt56.376.el7]
+- [rt] kernel-rt-3.10.0-478.rt56.376.el7 (Clark Williams) [1280494]
+
+* Sun Jul 24 2016 Clark Williams <williams@redhat.com> [3.10.0-477.rt56.375.el7]
+- [rt] kernel-rt-3.10.0-477.rt56.375.el7 (Clark Williams) [1280494]
+
+* Sun Jul 24 2016 Clark Williams <williams@redhat.com> [3.10.0-476.rt56.374.el7]
+- [rt] kernel-rt-3.10.0-476.rt56.374.el7 (Clark Williams) [1280494]
+
+* Sun Jul 24 2016 Clark Williams <williams@redhat.com> [3.10.0-475.rt56.373.el7]
+- [rt] kernel-rt-3.10.0-475.rt56.373.el7 (Clark Williams) [1280494]
+
+* Sat Jul 23 2016 Clark Williams <williams@redhat.com> [3.10.0-474.rt56.372.el7]
+- [rt] kernel-rt-3.10.0-474.rt56.372.el7 (Clark Williams) [1280494]
+
+* Wed Jul 20 2016 Clark Williams <williams@redhat.com> [3.10.0-473.rt56.371.el7]
+- [rt] kernel-rt-3.10.0-473.rt56.371.el7 (Clark Williams) [1280494]
+
+* Wed Jul 20 2016 Clark Williams <williams@redhat.com> [3.10.0-472.rt56.370.el7]
+- [rt] kernel-rt-3.10.0-472.rt56.370.el7 (Clark Williams) [1280494]
+
+* Wed Jul 20 2016 Clark Williams <williams@redhat.com> [3.10.0-471.rt56.369.el7]
+- [rt] kernel-rt-3.10.0-471.rt56.369.el7 (Clark Williams) [1280494]
+
+* Tue Jul 19 2016 Clark Williams <williams@redhat.com> [3.10.0-470.rt56.368.el7]
+- [rt] kernel-rt-3.10.0-470.rt56.368.el7 (Clark Williams) [1280494]
+- hpsa: add timeouts for driver initiated commands (Don Brace)
+
+* Mon Jul 18 2016 Clark Williams <williams@redhat.com> [3.10.0-470.rt56.367.el7]
+- [rt] kernel-rt-3.10.0-470.rt56.367.el7 (Clark Williams) [1280494]
+- [rt] change local_irq_disable to local_irq_disable_nort [1280494] (Clark Williams)
+- [rt] fix warning in kernel/smp.c ("Luis Claudio R. Goncalves")
+
+* Sat Jul 16 2016 Clark Williams <williams@redhat.com> [3.10.0-470.rt56.366.el7]
+- [rt] kernel-rt-3.10.0-470.rt56.366.el7 (Clark Williams) [1280494]
+- kernel/printk: Don't try to print from IRQ/NMI region (Sebastian Andrzej Siewior)
+
+* Fri Jul 15 2016 Clark Williams <williams@redhat.com> [3.10.0-469.rt56.365.el7]
+- [rt] kernel-rt-3.10.0-469.rt56.365.el7 (Clark Williams) [1280494]
+- printk: make printk rt aware (Thomas Gleixner) [1340922]
+- Revert "printk: Make rt aware" (Clark Williams)
+- Revert "[rt] printk: change from preempt_disable to migrate_disable" (Clark Williams)
+
+* Fri Jul 15 2016 Clark Williams <williams@redhat.com> [3.10.0-469.rt56.364.el7]
+- [rt] kernel-rt-3.10.0-469.rt56.364.el7 (Clark Williams) [1280494]
+
+* Thu Jul 14 2016 Clark Williams <williams@redhat.com> [3.10.0-468.rt56.363.el7]
+- [rt] kernel-rt-3.10.0-468.rt56.363.el7 (Clark Williams) [1280494]
+- [rt] create inline for do_softirq on PREEMPT_RT_FULL (Clark Williams) [1280494]
+
+* Thu Jul 14 2016 Clark Williams <williams@redhat.com> [3.10.0-468.rt56.362.el7]
+- [rt] kernel-rt-3.10.0-468.rt56.362.el7 (Clark Williams) [1280494]
+
+* Thu Jul 14 2016 Clark Williams <williams@redhat.com> [3.10.0-467.rt56.361.el7]
+- [rt] kernel-rt-3.10.0-467.rt56.361.el7 (Clark Williams) [1280494]
+- [rt] printk: change from preempt_disable to migrate_disable (Clark Williams) [1340922]
+
+* Tue Jul 12 2016 Clark Williams <williams@redhat.com> [3.10.0-467.rt56.360.el7]
+- [rt] kernel-rt-3.10.0-467.rt56.360.el7 (Clark Williams) [1280494]
+
+* Tue Jul 12 2016 Clark Williams <williams@redhat.com> [3.10.0-466.rt56.359.el7]
+- [rt] kernel-rt-3.10.0-466.rt56.359.el7 (Clark Williams) [1280494]
+
+* Tue Jul 12 2016 Clark Williams <williams@redhat.com> [3.10.0-465.rt56.358.el7]
+- [rt] kernel-rt-3.10.0-465.rt56.358.el7 (Clark Williams) [1280494]
+- printk: Make rt aware (Thomas Gleixner)
+- Revert "printk: Prevent console freeze due to out-of-order deadlock [1269647]" (Clark Williams)
+- Revert "printk-rt-aware.patch" (Clark Williams)
+
+* Fri Jul 08 2016 Clark Williams <williams@redhat.com> [3.10.0-464.rt56.357.el7]
+- [rt] kernel-rt-3.10.0-464.rt56.357.el7 (Clark Williams) [1280494]
+
+* Fri Jul 08 2016 Clark Williams <williams@redhat.com> [3.10.0-463.rt56.356.el7]
+- [rt] kernel-rt-3.10.0-463.rt56.356.el7 (Clark Williams) [1280494]
+
+* Fri Jul 08 2016 Clark Williams <williams@redhat.com> [3.10.0-462.rt56.355.el7]
+- [rt] kernel-rt-3.10.0-462.rt56.355.el7 (Clark Williams) [1280494]
+- [rt] add PREEMPT_MATCH_TRACE config (Clark Williams) [1353694]
+- tracing: Addition of PREEMPT_MATCH_TRACE (Steven Rostedt)
+
+* Thu Jul 07 2016 Clark Williams <williams@redhat.com> [3.10.0-462.rt56.354.el7]
+- [rt] kernel-rt-3.10.0-462.rt56.354.el7 (Clark Williams) [1280494]
+
+* Thu Jul 07 2016 Clark Williams <williams@redhat.com> [3.10.0-461.rt56.353.el7]
+- [rt] kernel-rt-3.10.0-461.rt56.353.el7 (Clark Williams) [1280494]
+
+* Tue Jul 05 2016 Clark Williams <williams@redhat.com> [3.10.0-461.rt56.352.el7]
+- [rt] kernel-rt-3.10.0-461.rt56.352.el7 (Clark Williams) [1280494]
+
+* Fri Jul 01 2016 Clark Williams <williams@redhat.com> [3.10.0-460.rt56.351.el7]
+- [rt] kernel-rt-3.10.0-460.rt56.351.el7 (Clark Williams) [1280494]
+
+* Fri Jul 01 2016 Clark Williams <williams@redhat.com> [3.10.0-459.rt56.350.el7]
+- [rt] kernel-rt-3.10.0-459.rt56.350.el7 (Clark Williams) [1280494]
+
+* Fri Jul 01 2016 Clark Williams <williams@redhat.com> [3.10.0-458.rt56.349.el7]
+- [rt] kernel-rt-3.10.0-458.rt56.349.el7 (Clark Williams) [1280494]
+
+* Thu Jun 30 2016 Clark Williams <williams@redhat.com> [3.10.0-457.rt56.348.el7]
+- [rt] kernel-rt-3.10.0-457.rt56.348.el7 (Clark Williams) [1280494]
+
+* Wed Jun 29 2016 Clark Williams <williams@redhat.com> [3.10.0-456.rt56.347.el7]
+- [rt] kernel-rt-3.10.0-456.rt56.347.el7 (Clark Williams) [1280494]
+
+* Tue Jun 28 2016 Clark Williams <williams@redhat.com> [3.10.0-455.rt56.346.el7]
+- [rt] kernel-rt-3.10.0-455.rt56.346.el7 (Clark Williams) [1280494]
+- [rt] enable deadline scheduler module (Clark Williams) [1298387]
+
+* Tue Jun 28 2016 Clark Williams <williams@redhat.com> [3.10.0-455.rt56.345.el7]
+- [rt] kernel-rt-3.10.0-455.rt56.345.el7 (Clark Williams) [1280494]
+
+* Mon Jun 27 2016 Clark Williams <williams@redhat.com> [3.10.0-454.rt56.344.el7]
+- [rt] kernel-rt-3.10.0-454.rt56.344.el7 (Clark Williams) [1280494]
+
+* Mon Jun 27 2016 Clark Williams <williams@redhat.com> [3.10.0-453.rt56.343.el7]
+- [rt] kernel-rt-3.10.0-453.rt56.343.el7 (Clark Williams) [1280494]
+
+* Sun Jun 26 2016 Clark Williams <williams@redhat.com> [3.10.0-452.rt56.342.el7]
+- [rt] kernel-rt-3.10.0-452.rt56.342.el7 (Clark Williams) [1280494]
+
+* Fri Jun 24 2016 Clark Williams <williams@redhat.com> [3.10.0-451.rt56.341.el7]
+- [rt] kernel-rt-3.10.0-451.rt56.341.el7 (Clark Williams) [1280494]
+
+* Thu Jun 23 2016 Clark Williams <williams@redhat.com> [3.10.0-450.rt56.340.el7]
+- [rt] kernel-rt-3.10.0-450.rt56.340.el7 (Clark Williams) [1280494]
+
+* Wed Jun 22 2016 Clark Williams <williams@redhat.com> [3.10.0-449.rt56.339.el7]
+- [rt] kernel-rt-3.10.0-449.rt56.339.el7 (Clark Williams) [1280494]
+
+* Wed Jun 22 2016 Clark Williams <williams@redhat.com> [3.10.0-448.rt56.338.el7]
+- [rt] kernel-rt-3.10.0-448.rt56.338.el7 (Clark Williams) [1280494]
+
+* Wed Jun 22 2016 Clark Williams <williams@redhat.com> [3.10.0-447.rt56.337.el7]
+- [rt] kernel-rt-3.10.0-447.rt56.337.el7 (Clark Williams) [1280494]
+
+* Tue Jun 21 2016 Clark Williams <williams@redhat.com> [3.10.0-446.rt56.336.el7]
+- [rt] kernel-rt-3.10.0-446.rt56.336.el7 (Clark Williams) [1280494]
+
+* Tue Jun 21 2016 Clark Williams <williams@redhat.com> [3.10.0-445.rt56.335.el7]
+- [rt] kernel-rt-3.10.0-445.rt56.335.el7 (Clark Williams) [1280494]
+
+* Tue Jun 21 2016 Clark Williams <williams@redhat.com> [3.10.0-444.rt56.334.el7]
+- [rt] kernel-rt-3.10.0-444.rt56.334.el7 (Clark Williams) [1280494]
+
+* Tue Jun 21 2016 Clark Williams <williams@redhat.com> [3.10.0-443.rt56.333.el7]
+- [rt] kernel-rt-3.10.0-443.rt56.333.el7 (Clark Williams) [1280494]
+- [rt] fix rt_mutex_init_waiters to initialize rbtree nodes [1280494] (Clark Williams)
+
+* Mon Jun 20 2016 Clark Williams <williams@redhat.com> [3.10.0-443.rt56.332.el7]
+- [rt] kernel-rt-3.10.0-443.rt56.332.el7 (Clark Williams) [1280494]
+- [rt] fixup RT collisions with SCHED_DEADLINE backport [1280494] (Clark Williams)
+
+* Sat Jun 18 2016 Clark Williams <williams@redhat.com> [3.10.0-442.rt56.331.el7]
+- [rt] kernel-rt-3.10.0-442.rt56.331.el7 (Clark Williams) [1280494]
+
+* Fri Jun 17 2016 Clark Williams <williams@redhat.com> [3.10.0-441.rt56.330.el7]
+- [rt] kernel-rt-3.10.0-441.rt56.330.el7 (Clark Williams) [1280494]
+- Revert "[redhat-rt] update debuginfo hash avoidance patch for the -439 RHEL update" (Clark Williams)
+
+* Fri Jun 17 2016 Clark Williams <williams@redhat.com> [3.10.0-441.rt56.329.el7]
+- [rt] kernel-rt-3.10.0-441.rt56.329.el7 (Clark Williams) [1280494]
+
+* Fri Jun 17 2016 Clark Williams <williams@redhat.com> [3.10.0-440.rt56.328.el7]
+- [rt] kernel-rt-3.10.0-440.rt56.328.el7 (Clark Williams) [1280494]
+
+* Fri Jun 17 2016 Clark Williams <williams@redhat.com> [3.10.0-439.rt56.327.el7]
+- [rt] kernel-rt-3.10.0-439.rt56.327.el7 (Clark Williams) [1280494]
+
+* Thu Jun 16 2016 Clark Williams <williams@redhat.com> [3.10.0-438.rt56.326.el7]
+- [rt] kernel-rt-3.10.0-438.rt56.326.el7 (Clark Williams) [1280494]
+
+* Thu Jun 16 2016 Clark Williams <williams@redhat.com> [3.10.0-437.rt56.325.el7]
+- [rt] kernel-rt-3.10.0-437.rt56.325.el7 (Clark Williams) [1280494]
+
+* Thu Jun 16 2016 Clark Williams <williams@redhat.com> [3.10.0-436.rt56.324.el7]
+- [rt] kernel-rt-3.10.0-436.rt56.324.el7 (Clark Williams) [1280494]
+
+* Wed Jun 15 2016 Clark Williams <williams@redhat.com> [3.10.0-435.rt56.323.el7]
+- [rt] kernel-rt-3.10.0-435.rt56.323.el7 (Clark Williams) [1280494]
+
+* Wed Jun 15 2016 Clark Williams <williams@redhat.com> [3.10.0-434.rt56.322.el7]
+- [rt] kernel-rt-3.10.0-434.rt56.322.el7 (Clark Williams) [1280494]
+
+* Tue Jun 14 2016 Clark Williams <williams@redhat.com> [3.10.0-433.rt56.321.el7]
+- [rt] kernel-rt-3.10.0-433.rt56.321.el7 (Clark Williams) [1280494]
+- mm: perform lru_add_drain_all() remotely [1328890] (Luiz Capitulino)
+- locallock: add local_lock_on() [1328890] (Sebastian Andrzej Siewior)
+
+* Tue Jun 14 2016 Clark Williams <williams@redhat.com> [3.10.0-433.rt56.320.el7]
+- [rt] kernel-rt-3.10.0-433.rt56.320.el7 (Clark Williams) [1280494]
+- [rt] mm: allocate 8GB of pages in update_defer_init() [1343797] (Clark Williams)
+
+* Mon Jun 13 2016 Clark Williams <williams@redhat.com> [3.10.0-433.rt56.319.el7]
+- [rt] kernel-rt-3.10.0-433.rt56.319.el7 (Clark Williams) [1280494]
+
+* Mon Jun 13 2016 Clark Williams <williams@redhat.com> [3.10.0-432.rt56.318.el7]
+- [rt] kernel-rt-3.10.0-432.rt56.318.el7 (Clark Williams) [1280494]
+
+* Mon Jun 13 2016 Clark Williams <williams@redhat.com> [3.10.0-431.rt56.317.el7]
+- [rt] kernel-rt-3.10.0-431.rt56.317.el7 (Clark Williams) [1280494]
+
+* Mon Jun 13 2016 Clark Williams <williams@redhat.com> [3.10.0-430.rt56.316.el7]
+- [rt] kernel-rt-3.10.0-430.rt56.316.el7 (Clark Williams) [1280494]
+- [rt] hpsa: convert hpsa driver to simple waitqueue interface [1280494] (Clark Williams)
+
+* Sun Jun 12 2016 Clark Williams <williams@redhat.com> [3.10.0-430.rt56.315.el7]
+- [rt] kernel-rt-3.10.0-430.rt56.315.el7 (Clark Williams) [1280494]
+
+* Sun Jun 12 2016 Clark Williams <williams@redhat.com> [3.10.0-429.rt56.314.el7]
+- [rt] kernel-rt-3.10.0-429.rt56.314.el7 (Clark Williams) [1280494]
+
+* Sun Jun 12 2016 Clark Williams <williams@redhat.com> [3.10.0-428.rt56.313.el7]
+- [rt] kernel-rt-3.10.0-428.rt56.313.el7 (Clark Williams) [1280494]
+
+* Sun Jun 12 2016 Clark Williams <williams@redhat.com> [3.10.0-427.rt56.312.el7]
+- [rt] kernel-rt-3.10.0-427.rt56.312.el7 (Clark Williams) [1280494]
+
+* Sat Jun 11 2016 Clark Williams <williams@redhat.com> [3.10.0-426.rt56.311.el7]
+- [rt] kernel-rt-3.10.0-426.rt56.311.el7 (Clark Williams) [1280494]
+
+* Sat Jun 11 2016 Clark Williams <williams@redhat.com> [3.10.0-425.rt56.310.el7]
+- [rt] kernel-rt-3.10.0-425.rt56.310.el7 (Clark Williams) [1280494]
+
+* Fri Jun 10 2016 Clark Williams <williams@redhat.com> [3.10.0-424.rt56.309.el7]
+- [rt] kernel-rt-3.10.0-424.rt56.309.el7 (Clark Williams) [1280494]
+
+* Fri Jun 10 2016 Clark Williams <williams@redhat.com> [3.10.0-423.rt56.308.el7]
+- [rt] kernel-rt-3.10.0-423.rt56.308.el7 (Clark Williams) [1280494]
+
+* Fri Jun 10 2016 Clark Williams <williams@redhat.com> [3.10.0-422.rt56.307.el7]
+- [rt] kernel-rt-3.10.0-422.rt56.307.el7 (Clark Williams) [1280494]
+
+* Wed Jun 08 2016 Clark Williams <williams@redhat.com> [3.10.0-422.rt56.306.el7]
+- [rt] kernel-rt-3.10.0-422.rt56.306.el7 (Clark Williams) [1280494]
+
+* Wed Jun 08 2016 Clark Williams <williams@redhat.com> [3.10.0-421.rt56.305.el7]
+- [rt] kernel-rt-3.10.0-421.rt56.305.el7 (Clark Williams) [1280494]
+
+* Wed Jun 08 2016 Clark Williams <williams@redhat.com> [3.10.0-420.rt56.304.el7]
+- [rt] kernel-rt-3.10.0-420.rt56.304.el7 (Clark Williams) [1280494]
+
+* Tue Jun 07 2016 Clark Williams <williams@redhat.com> [3.10.0-419.rt56.303.el7]
+- [rt] kernel-rt-3.10.0-419.rt56.303.el7 (Clark Williams) [1280494]
+
+* Tue Jun 07 2016 Clark Williams <williams@redhat.com> [3.10.0-418.rt56.302.el7]
+- [rt] kernel-rt-3.10.0-418.rt56.302.el7 (Clark Williams) [1280494]
+
+* Tue Jun 07 2016 Clark Williams <williams@redhat.com> [3.10.0-417.rt56.301.el7]
+- [rt] kernel-rt-3.10.0-417.rt56.301.el7 (Clark Williams) [1280494]
+
+* Tue Jun 07 2016 Clark Williams <williams@redhat.com> [3.10.0-416.rt56.300.el7]
+- [rt] kernel-rt-3.10.0-416.rt56.300.el7 (Clark Williams) [1280494]
+- [rt] slub: Fix merge collision between RHEL update and RT changes [1280494] (Clark Williams)
+- net/core: protect users of napi_alloc_cache against reentrance (Sebastian Andrzej Siewior)
+- net: Another local_irq_disable/kmalloc headache (Thomas Gleixner)
+- memcontrol: Prevent scheduling while atomic in cgroup code (Mike Galbraith)
+
+* Fri May 27 2016 Clark Williams <williams@redhat.com> [3.10.0-416.rt56.299.el7]
+- [rt] kernel-rt-3.10.0-416.rt56.299.el7 (Clark Williams) [1280494]
+
+* Thu May 26 2016 Clark Williams <williams@redhat.com> [3.10.0-415.rt56.298.el7]
+- [rt] kernel-rt-3.10.0-415.rt56.298.el7 (Clark Williams) [1280494]
+- [rt] param: fix references to tick_nohz_enabled (Clark Williams)
+
+* Thu May 26 2016 Clark Williams <williams@redhat.com> [3.10.0-414.rt56.297.el7]
+- [rt] kernel-rt-3.10.0-414.rt56.297.el7 (Clark Williams) [1280494]
+
+* Wed May 25 2016 Clark Williams <williams@redhat.com> [3.10.0-413.rt56.296.el7]
+- [rt] kernel-rt-3.10.0-413.rt56.296.el7 (Clark Williams) [1280494]
+
+* Wed May 25 2016 Clark Williams <williams@redhat.com> [3.10.0-412.rt56.295.el7]
+- [rt] kernel-rt-3.10.0-412.rt56.295.el7 (Clark Williams) [1280494]
+
+* Wed May 25 2016 Clark Williams <williams@redhat.com> [3.10.0-411.rt56.294.el7]
+- [rt] kernel-rt-3.10.0-411.rt56.294.el7 (Clark Williams) [1280494]
+
+* Tue May 24 2016 Clark Williams <williams@redhat.com> [3.10.0-410.rt56.293.el7]
+- [rt] kernel-rt-3.10.0-410.rt56.293.el7 (Clark Williams) [1280494]
+
+* Tue May 24 2016 Clark Williams <williams@redhat.com> [3.10.0-409.rt56.292.el7]
+- [rt] kernel-rt-3.10.0-409.rt56.292.el7 (Clark Williams) [1280494]
+- [rt] updated no-build arches in specfile [1280494] (Clark Williams)
+
+* Tue May 24 2016 Clark Williams <williams@redhat.com> [3.10.0-409.rt56.291.el7]
+- [rt] kernel-rt-3.10.0-409.rt56.291.el7 (Clark Williams) [1280494]
+
+* Sun May 22 2016 Clark Williams <williams@redhat.com> [3.10.0-408.rt56.290.el7]
+- [rt] kernel-rt-3.10.0-408.rt56.290.el7 (Clark Williams) [1280494]
+
+* Fri May 20 2016 Clark Williams <williams@redhat.com> [3.10.0-407.rt56.289.el7]
+- [rt] kernel-rt-3.10.0-407.rt56.289.el7 (Clark Williams) [1280494]
+
+* Fri May 20 2016 Clark Williams <williams@redhat.com> [3.10.0-406.rt56.288.el7]
+- [rt] kernel-rt-3.10.0-406.rt56.288.el7 (Clark Williams) [1280494]
+
+* Thu May 19 2016 Clark Williams <williams@redhat.com> [3.10.0-405.rt56.287.el7]
+- [rt] kernel-rt-3.10.0-405.rt56.287.el7 (Clark Williams) [1280494]
+
+* Wed May 18 2016 Clark Williams <williams@redhat.com> [3.10.0-404.rt56.286.el7]
+- [rt] kernel-rt-3.10.0-404.rt56.286.el7 (Clark Williams) [1280494]
+
+* Tue May 17 2016 Clark Williams <williams@redhat.com> [3.10.0-403.rt56.285.el7]
+- [rt] kernel-rt-3.10.0-403.rt56.285.el7 (Clark Williams) [1280494]
+
+* Mon May 16 2016 Clark Williams <williams@redhat.com> [3.10.0-402.rt56.284.el7]
+- [rt] kernel-rt-3.10.0-402.rt56.284.el7 (Clark Williams) [1280494]
+
+* Sat May 14 2016 Clark Williams <williams@redhat.com> [3.10.0-401.rt56.283.el7]
+- [rt] kernel-rt-3.10.0-401.rt56.283.el7 (Clark Williams) [1280494]
+
+* Fri May 13 2016 Clark Williams <williams@redhat.com> [3.10.0-400.rt56.282.el7]
+- [rt] kernel-rt-3.10.0-400.rt56.282.el7 (Clark Williams) [1280494]
+
+* Thu May 12 2016 Clark Williams <williams@redhat.com> [3.10.0-399.rt56.281.el7]
+- [rt] kernel-rt-3.10.0-399.rt56.281.el7 (Clark Williams) [1280494]
+
+* Thu May 12 2016 Clark Williams <williams@redhat.com> [3.10.0-398.rt56.280.el7]
+- [rt] kernel-rt-3.10.0-398.rt56.280.el7 (Clark Williams) [1280494]
+
+* Thu May 12 2016 Clark Williams <williams@redhat.com> [3.10.0-397.rt56.279.el7]
+- [rt] kernel-rt-3.10.0-397.rt56.279.el7 (Clark Williams) [1280494]
+
+* Wed May 11 2016 Clark Williams <williams@redhat.com> [3.10.0-396.rt56.278.el7]
+- [rt] kernel-rt-3.10.0-396.rt56.278.el7 (Clark Williams) [1280494]
+
+* Tue May 10 2016 Clark Williams <williams@redhat.com> [3.10.0-395.rt56.277.el7]
+- [rt] kernel-rt-3.10.0-395.rt56.277.el7 (Clark Williams) [1280494]
+
+* Sat May 07 2016 Clark Williams <williams@redhat.com> [3.10.0-394.rt56.276.el7]
+- [rt] kernel-rt-3.10.0-394.rt56.276.el7 (Clark Williams) [1280494]
+
+* Sat May 07 2016 Clark Williams <williams@redhat.com> [3.10.0-393.rt56.275.el7]
+- [rt] kernel-rt-3.10.0-393.rt56.275.el7 (Clark Williams) [1280494]
+
+* Fri May 06 2016 Clark Williams <williams@redhat.com> [3.10.0-392.rt56.274.el7]
+- [rt] kernel-rt-3.10.0-392.rt56.274.el7 (Clark Williams) [1280494]
+
+* Fri May 06 2016 Clark Williams <williams@redhat.com> [3.10.0-391.rt56.273.el7]
+- [rt] kernel-rt-3.10.0-391.rt56.273.el7 (Clark Williams) [1280494]
+
+* Fri May 06 2016 Clark Williams <williams@redhat.com> [3.10.0-390.rt56.272.el7]
+- [rt] kernel-rt-3.10.0-390.rt56.272.el7 (Clark Williams) [1280494]
+
+* Fri May 06 2016 Clark Williams <williams@redhat.com> [3.10.0-389.rt56.271.el7]
+- [rt] kernel-rt-3.10.0-389.rt56.271.el7 (Clark Williams) [1280494]
+
+* Fri May 06 2016 Clark Williams <williams@redhat.com> [3.10.0-388.rt56.270.el7]
+- [rt] kernel-rt-3.10.0-388.rt56.270.el7 (Clark Williams) [1280494]
+- busy_poll: take poll_lock when busy_polling on PREEMPT_RT (Clark Williams) [1292902]
+
+* Thu May 05 2016 Clark Williams <williams@redhat.com> [3.10.0-387.rt56.269.el7]
+- [rt] kernel-rt-3.10.0-387.rt56.269.el7 (Clark Williams) [1280494]
+
+* Thu May 05 2016 Clark Williams <williams@redhat.com> [3.10.0-386.rt56.268.el7]
+- [rt] kernel-rt-3.10.0-386.rt56.268.el7 (Clark Williams) [1280494]
+
+* Thu May 05 2016 Clark Williams <williams@redhat.com> [3.10.0-385.rt56.267.el7]
+- [rt] kernel-rt-3.10.0-385.rt56.267.el7 (Clark Williams) [1280494]
+- sched: Move idle_balance() to post_schedule (Steven Rostedt) [1331562]
+- sched: Enable irqs in load_balance (Steven Rostedt) [1331562]
+- sched,rt: break out of load balancing if an RT task appears (Rik van Riel) [1331562]
+- sched/rt: Have the schedule IPI irq_work run in hard irq context (Steven Rostedt) [1332593]
+- sched/rt: Hide the push_irq_work_func() declaration (Steven Rostedt) [1332593]
+- sched/rt: Use IPI to trigger RT task push migration instead of pulling (Steven Rostedt) [1332593]
+
+* Mon May 02 2016 Clark Williams <williams@redhat.com> [3.10.0-385.rt56.266.el7]
+- [rt] kernel-rt-3.10.0-385.rt56.266.el7 (Clark Williams) [1280494]
+
+* Fri Apr 29 2016 Clark Williams <williams@redhat.com> [3.10.0-384.rt56.265.el7]
+- [rt] kernel-rt-3.10.0-384.rt56.265.el7 (Clark Williams) [1280494]
+- Revert "net: sysrq via icmp" (Clark Williams) [1327631]
+
+* Thu Apr 28 2016 Clark Williams <williams@redhat.com> [3.10.0-383.rt56.264.el7]
+- [rt] kernel-rt-3.10.0-383.rt56.264.el7 (Clark Williams) [1280494]
+
+* Mon Apr 25 2016 Clark Williams <williams@redhat.com> [3.10.0-382.rt56.263.el7]
+- [rt] kernel-rt-3.10.0-382.rt56.263.el7 (Clark Williams) [1280494]
+- [rt] configs: turn on CFS and CGROUP configs (Clark Williams) [1329393]
+
+* Mon Apr 25 2016 Clark Williams <williams@redhat.com> [3.10.0-382.rt56.262.el7]
+- [rt] kernel-rt-3.10.0-382.rt56.262.el7 (Clark Williams) [1280494]
+- [rt] turn off config SLUB_CPU_PARTIAL for realtime (Clark Williams) [1329669]
+- [rt] slub: Make cpu partial slab support configurable (Joonsoo Kim)
+
+* Thu Apr 21 2016 Clark Williams <williams@redhat.com> [3.10.0-382.rt56.261.el7]
+- [rt] kernel-rt-3.10.0-382.rt56.261.el7 (Clark Williams) [1280494]
+
+* Thu Apr 21 2016 Clark Williams <williams@redhat.com> [3.10.0-381.rt56.260.el7]
+- [rt] kernel-rt-3.10.0-381.rt56.260.el7 (Clark Williams) [1280494]
+
+* Thu Apr 21 2016 Clark Williams <williams@redhat.com> [3.10.0-380.rt56.259.el7]
+- [rt] kernel-rt-3.10.0-380.rt56.259.el7 (Clark Williams) [1280494]
+
+* Thu Apr 14 2016 Clark Williams <williams@redhat.com> [3.10.0-379.rt56.258.el7]
+- [rt] kernel-rt-3.10.0-379.rt56.258.el7 (Clark Williams) [1280494]
+
+* Wed Apr 13 2016 Clark Williams <williams@redhat.com> [3.10.0-378.rt56.257.el7]
+- [rt] kernel-rt-3.10.0-378.rt56.257.el7 (Clark Williams) [1280494]
+
+* Tue Apr 12 2016 Clark Williams <williams@redhat.com> [3.10.0-377.rt56.256.el7]
+- [rt] kernel-rt-3.10.0-377.rt56.256.el7 (Clark Williams) [1280494]
+- fscache: fix deadlock in page.c (mis-merge) [1326472] (Clark Williams)
+
+* Tue Apr 12 2016 Clark Williams <williams@redhat.com> [3.10.0-377.rt56.255.el7]
+- [rt] kernel-rt-3.10.0-377.rt56.255.el7 (Clark Williams) [1280494]
+
+* Tue Apr 12 2016 Clark Williams <williams@redhat.com> [3.10.0-376.rt56.254.el7]
+- [rt] kernel-rt-3.10.0-376.rt56.254.el7 (Clark Williams) [1280494]
+- cputime: fix mis-merge of ede53d8149707a [1325404] (Clark Williams)
+
+* Mon Apr 11 2016 Clark Williams <williams@redhat.com> [3.10.0-376.rt56.253.el7]
+- [rt] kernel-rt-3.10.0-376.rt56.253.el7 (Clark Williams) [1280494]
+
+* Fri Apr 08 2016 Clark Williams <williams@redhat.com> [3.10.0-375.rt56.252.el7]
+- [rt] kernel-rt-3.10.0-375.rt56.252.el7 (Clark Williams) [1280494]
+
+* Thu Apr 07 2016 Clark Williams <williams@redhat.com> [3.10.0-374.rt56.251.el7]
+- [rt] kernel-rt-3.10.0-374.rt56.251.el7 (Clark Williams) [1280494]
+
+* Wed Apr 06 2016 Clark Williams <williams@redhat.com> [3.10.0-373.rt56.250.el7]
+- [rt] kernel-rt-3.10.0-373.rt56.250.el7 (Clark Williams) [1280494]
+- printk: Prevent console freeze due to out-of-order deadlock [1269647] (Daniel Bristot de Oliveira)
+
+* Wed Apr 06 2016 Clark Williams <williams@redhat.com> [3.10.0-373.rt56.249.el7]
+- [rt] kernel-rt-3.10.0-373.rt56.249.el7 (Clark Williams) [1280494]
+
+* Mon Apr 04 2016 Clark Williams <williams@redhat.com> [3.10.0-372.rt56.248.el7]
+- [rt] kernel-rt-3.10.0-372.rt56.248.el7 (Clark Williams) [1280494]
+
+* Thu Mar 31 2016 Clark Williams <williams@redhat.com> [3.10.0-371.rt56.247.el7]
+- [rt] kernel-rt-3.10.0-371.rt56.247.el7 (Clark Williams) [1280494]
+
+* Thu Mar 31 2016 Clark Williams <williams@redhat.com> [3.10.0-370.rt56.246.el7]
+- [rt] kernel-rt-3.10.0-370.rt56.246.el7 (Clark Williams) [1280494]
+
+* Mon Mar 28 2016 Clark Williams <williams@redhat.com> [3.10.0-369.rt56.245.el7]
+- [rt] kernel-rt-3.10.0-369.rt56.245.el7 (Clark Williams) [1280494]
+
+* Thu Mar 24 2016 Clark Williams <williams@redhat.com> [3.10.0-367.rt56.244.el7]
+- [rt] kernel-rt-3.10.0-367.rt56.244.el7 (Clark Williams) [1280494]
+
+* Mon Mar 21 2016 Clark Williams <williams@redhat.com> [3.10.0-366.rt56.243.el7]
+- [rt] kernel-rt-3.10.0-366.rt56.243.el7 (Clark Williams) [1280494]
+
+* Mon Mar 14 2016 Clark Williams <williams@redhat.com> [3.10.0-365.rt56.242.el7]
+- [rt] kernel-rt-3.10.0-365.rt56.242.el7 (Clark Williams) [1280494]
+
+* Fri Mar 11 2016 Clark Williams <williams@redhat.com> [3.10.0-364.rt56.241.el7]
+- [rt] kernel-rt-3.10.0-364.rt56.241.el7 (Clark Williams) [1280494]
+
+* Thu Mar 10 2016 Clark Williams <williams@redhat.com> [3.10.0-363.rt56.240.el7]
+- [rt] kernel-rt-3.10.0-363.rt56.240.el7 (Clark Williams) [1280494]
+
+* Wed Mar 09 2016 Clark Williams <williams@redhat.com> [3.10.0-362.rt56.239.el7]
+- [rt] kernel-rt-3.10.0-362.rt56.239.el7 (Clark Williams) [1280494]
+
+* Tue Mar 08 2016 Clark Williams <williams@redhat.com> [3.10.0-360.rt56.238.el7]
+- [rt] kernel-rt-3.10.0-360.rt56.238.el7 (Clark Williams) [1280494]
+
+* Mon Mar 07 2016 Clark Williams <williams@redhat.com> [3.10.0-359.rt56.237.el7]
+- [rt] kernel-rt-3.10.0-359.rt56.237.el7 (Clark Williams) [1280494]
+
+* Fri Mar 04 2016 Clark Williams <williams@redhat.com> [3.10.0-357.rt56.236.el7]
+- [rt] kernel-rt-3.10.0-357.rt56.236.el7 (Clark Williams) [1280494]
+
+* Wed Mar 02 2016 Clark Williams <williams@redhat.com> [3.10.0-356.rt56.235.el7]
+- [rt] kernel-rt-3.10.0-356.rt56.235.el7 (Clark Williams) [1280494]
+
+* Tue Mar 01 2016 Clark Williams <williams@redhat.com> [3.10.0-355.rt56.234.el7]
+- [rt] kernel-rt-3.10.0-355.rt56.234.el7 (Clark Williams) [1280494]
+
+* Mon Feb 29 2016 Clark Williams <williams@redhat.com> [3.10.0-353.rt56.233.el7]
+- [rt] kernel-rt-3.10.0-353.rt56.233.el7 (Clark Williams) [1280494]
+
+* Thu Feb 25 2016 Clark Williams <williams@redhat.com> [3.10.0-351.rt56.232.el7]
+- [rt] kernel-rt-3.10.0-351.rt56.232.el7 (Clark Williams) [1280494]
+- Revert "[TEMP] sched/clock, x86: Use mul_u64_u32_shr() for native_sched_clock()" (Clark Williams)
+- Revert "[TEMP] sched/clock, x86: Move some cyc2ns() code around" (Clark Williams)
+- Revert "[TEMP] sched/clock, x86: Rewrite cyc2ns() to avoid the need to disable IRQs" (Clark Williams)
+
+* Wed Feb 17 2016 Clark Williams <williams@redhat.com> [3.10.0-350.rt56.231.el7]
+- [rt] kernel-rt-3.10.0-350.rt56.231.el7 (Clark Williams) [1280494]
+
+* Mon Feb 15 2016 Clark Williams <williams@redhat.com> [3.10.0-349.rt56.230.el7]
+- [rt] kernel-rt-3.10.0-349.rt56.230.el7 (Clark Williams) [1280494]
+
+* Wed Feb 10 2016 Clark Williams <williams@redhat.com> [3.10.0-348.rt56.229.el7]
+- [rt] kernel-rt-3.10.0-348.rt56.229.el7 (Clark Williams) [1280494]
+
+* Mon Feb 08 2016 Clark Williams <williams@redhat.com> [3.10.0-347.rt56.228.el7]
+- [rt] kernel-rt-3.10.0-347.rt56.228.el7 (Clark Williams) [1280494]
+- perf/x86: Fix time_shift in perf_event_mmap_page (Prarit Bhargava) [http://bugzilla.redhat.com/1303663]
+- perf/x86: Improve accuracy of perf/sched clock (Prarit Bhargava) [http://bugzilla.redhat.com/1303663]
+- x86: Use preempt_disable_notrace() in cycles_2_ns() (Prarit Bhargava) [http://bugzilla.redhat.com/1303663]
+- sched/x86/tsc: Initialize multiplier to 0 (Prarit Bhargava) [http://bugzilla.redhat.com/1303663]
+
+* Thu Feb 04 2016 Clark Williams <williams@redhat.com> [3.10.0-346.rt56.227.el7]
+- [rt] kernel-rt-3.10.0-346.rt56.227.el7 (Clark Williams) [1280494]
+- fix merge issue in blk_mq_run_hw_queue (Daniel Bristot de Oliveira)
+- block: blk-mq: Use swait (Daniel Bristot de Oliveira)
+
+* Wed Feb 03 2016 Clark Williams <williams@redhat.com> [3.10.0-346.rt56.226.el7]
+- [rt] kernel-rt-3.10.0-346.rt56.226.el7 (Clark Williams) [1280494]
+
+* Wed Feb 03 2016 Clark Williams <williams@redhat.com> [3.10.0-344.rt56.225.el7]
+- [rt] kernel-rt-3.10.0-344.rt56.225.el7 (Clark Williams) [1280494]
+- fcoe: fix mismatch of get_cpu and put_cpu_light. (Steven Rostedt)
+-     [rt] irqwork: Move irq safe work to irq context (Thomas Gleixner)
+-     [rt] net: provide a way to delegate processing a softirq to ksoftirqd (Sebastian Andrzej Siewior)
+-     [rt] net: move xmit_recursion to per-task variable on -RT (Sebastian Andrzej Siewior)
+-     [rt] softirq: split timer softirqs out of ksoftirqd (Sebastian Andrzej Siewior)
+-     [rt] rtmutex: Handle non enqueued waiters gracefully (Thomas Gleixner)
+- [TEMP] sched/clock, x86: Rewrite cyc2ns() to avoid the need to disable IRQs (Prarit Bhargava)
+- [TEMP] sched/clock, x86: Move some cyc2ns() code around (Prarit Bhargava)
+- [TEMP] sched/clock, x86: Use mul_u64_u32_shr() for native_sched_clock() (Prarit Bhargava)
+- Revert "timers: TEMPORARY: fix calling smp_processor_id from __cycles_2_ns()" (Clark Williams)
+
+* Mon Feb 01 2016 Clark Williams <williams@redhat.com> [3.10.0-344.rt56.224.el7]
+- [rt] kernel-rt-3.10.0-344.rt56.224.el7 (Clark Williams) [1280494]
+
+* Mon Feb 01 2016 Clark Williams <williams@redhat.com> [3.10.0-342.rt56.223.el7]
+- [rt] kernel-rt-3.10.0-342.rt56.223.el7 (Clark Williams) [1280494]
+- timers: TEMPORARY: fix calling smp_processor_id from __cycles_2_ns() (Clark Williams)
+- Revert "softirq: Add global local lock to keep softirqs out of local_bh_disable sections" (Clark Williams)
+- netpoll: reorder if condition to account for null 'dev' (Clark Williams)
+- stop_machine: force initialization of stop_cpus_lock (Clark Williams)
+- specfile: kernel-rt-3.10.0-342.rt56.222.el7 (Clark Williams)
+- [rt] kernel-rt-3.10.0-342.rt56.222.el7 (Clark Williams) [1280494]
+- stop_machine: bring stop_machine() up to upstream 4.4 behavior (Clark Williams)
+- Revert "sched: Introduce temporary FAIR_GROUP_SCHED dependency for load-tracking" (Alex Shi)
+
+* Wed Jan 27 2016 Clark Williams <williams@redhat.com> [3.10.0-342.rt56.222.el7]
+- [rt] kernel-rt-3.10.0-342.rt56.222.el7 (Clark Williams) [1280494]
+- stop_machine: bring stop_machine() up to upstream 4.4 behavior (Clark Williams)
+- Revert "sched: Introduce temporary FAIR_GROUP_SCHED dependency for load-tracking" (Alex Shi)
+
+* Fri Jan 15 2016 Clark Williams <williams@redhat.com> [3.10.0-340.rt56.221.el7]
+- [rt] kernel-rt-3.10.0-340.rt56.221.el7 (Clark Williams) [1280494]
+- rcu: make the -rt kernel boot again [1298350] (Luiz Capitulino)
+
+* Wed Jan 13 2016 Clark Williams <williams@redhat.com> [3.10.0-340.rt56.220.el7]
+- [rt] kernel-rt-3.10.0-340.rt56.220.el7 (Clark Williams) [1280494]
+
+* Tue Jan 12 2016 Clark Williams <williams@redhat.com> [3.10.0-339.rt56.219.el7]
+- [rt] kernel-rt-3.10.0-339.rt56.219.el7 (Clark Williams) [1280494]
+
+* Mon Jan 11 2016 Clark Williams <williams@redhat.com> [3.10.0-338.rt56.218.el7]
+- [rt] kernel-rt-3.10.0-338.rt56.218.el7 (Clark Williams) [1280494]
+
+* Fri Jan 08 2016 Clark Williams <williams@redhat.com> [3.10.0-337.rt56.217.el7]
+- [rt] kernel-rt-3.10.0-337.rt56.217.el7 (Clark Williams) [1280494]
+
+* Thu Jan 07 2016 Clark Williams <williams@redhat.com> [3.10.0-336.rt56.216.el7]
+- [rt] kernel-rt-3.10.0-336.rt56.216.el7 (Clark Williams) [1280494]
+
+* Wed Jan 06 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-335.rt56.215.el7]
+- softirq: Perform softirqs in local_bh_enable() for a limited amount of time [1292927]
+- rcu: Boost rcuc if it has 4 jiffies before splatting [1292927]
+
+* Tue Dec 22 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-335.rt56.214.el7]
+- Revert "ixgbe: Prevent livelock spinning grabbing ixgbe_qv_lock" [1292902]
+
+* Fri Dec 18 2015 Clark Williams <williams@redhat.com> [3.10.0-335.rt56.213.el7]
+- [rt] kernel-rt-3.10.0-335.rt56.213.el7 (Clark Williams) [1280494]
+- Revert "ixgbevf: Prevent livelock spinning grabbing ixgbevf_qv_lock" (Clark Williams) [1292902]
+- rcu: Boost rcuc if it has 2 jiffies before splatting (Steven Rostedt) [1292927]
+- netpoll: Always take poll_lock when doing polling (Steven Rostedt) [1292902]
+
+* Wed Dec 16 2015 Clark Williams <williams@redhat.com> [3.10.0-335.rt56.212.el7]
+- [rt] kernel-rt-3.10.0-335.rt56.212.el7 (Clark Williams) [1280494]
+
+* Tue Dec 01 2015 Clark Williams <williams@redhat.com> [3.10.0-334.rt56.211.el7]
+- [rt] kernel-rt-3.10.0-334.rt56.211.el7 (Clark Williams) [1280494]
+
+* Mon Nov 23 2015 Clark Williams <williams@redhat.com> [3.10.0-333.rt56.210.el7]
+- [rt] kernel-rt-3.10.0-333.rt56.210.el7 (Clark Williams) [1280494]
+
+* Mon Nov 23 2015 Clark Williams <williams@redhat.com> [3.10.0-333.rt56.209.el7]
+- [rt] kernel-rt-3.10.0-333.rt56.209.el7 (Clark Williams) [1280494]
+
+* Fri Nov 20 2015 Clark Williams <williams@redhat.com> [3.10.0-332.rt56.208.el7]
+- [rt] kernel-rt-3.10.0-332.rt56.208.el7 (Clark Williams) [1280494]
+
+* Fri Nov 13 2015 Clark Williams <williams@redhat.com> [3.10.0-330.rt56.207.el7]
+- [rt] kernel-rt-3.10.0-330.rt56.207.el7 (Clark Williams) [1280494]
+
+* Thu Nov 12 2015 Clark Williams <williams@redhat.com> [3.10.0-329.rt56.206.el7]
+- [rt] kernel-rt-3.10.0-329.rt56.206.el7 (Clark Williams) [1280494]
+- softirq: Add global local lock to keep softirqs out of local_bh_disable sections (Steven Rostedt)
+
+* Thu Nov 12 2015 Clark Williams <williams@redhat.com> [3.10.0-329.rt56.205.el7]
+- [rt] kernel-rt-3.10.0-329.rt56.205.el7 (Clark Williams) [1280494]
 
 * Thu Oct 29 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-327.rt56.204.el7]
 - [rt] merged kernel-3.10.0-327.el7 [1201915]
@@ -1789,7 +2416,8 @@ fi
 * Mon Jun 08 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-258.rt56.151.el7]
 - [rt] merged kernel-3.10.0-258.el7 (Luis Goncalves) [1201915]
 
-* Tue Jun 02 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-237.rt56.150.el7]
+* Thu May 21 2015 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-237.rt56.150.el7]
+- [rt] specfile: avoid using obsolete rootfs paths [1211667]
 - scripts: avoid debuginfo hash collisions on scripts/ [1209952]
 - xfs: Disable percpu SB on PREEMPT_RT_FULL (Steven Rostedt) [1223089]
 

@@ -1,23 +1,44 @@
-commit 32b38093cfb4ef1811db76415ffc7c17bc9418c6
-Author: Luis Claudio R. Goncalves <lgoncalv@redhat.com>
-Date:   Tue Jun 2 17:26:05 2015 -0300
+From d6c9ac2154fa4f4f71ea3c2072922e954b73f3e1 Mon Sep 17 00:00:00 2001
+From: Clark Williams <williams@redhat.com>
+Date: Wed, 20 Jul 2016 10:50:33 -0500
+Subject: [PATCH] avoid debuginfo hash collision scripts
 
-    scripts: avoid debuginfo hash collisions on scripts/
-    
-    Bugzilla: 1209952
-    
-    Add a macro containing $KERNELRELEASE to these scripts, making them
-    unique to each version and kernel variant.
-    
-    Signed-off-by: Luis Claudio R. Goncalves <lgoncalv@redhat.com>
+Signed-off-by: Clark Williams <williams@redhat.com>
+---
+ arch/x86/vdso/Makefile                  | 3 +++
+ arch/x86/vdso/vclock_gettime.c          | 2 ++
+ arch/x86/vdso/vdso32-setup.c            | 2 ++
+ arch/x86/vdso/vdso32/note.S             | 1 +
+ scripts/Makefile                        | 2 +-
+ scripts/Makefile.build                  | 2 +-
+ scripts/asn1_compiler.c                 | 2 ++
+ scripts/basic/Makefile                  | 1 +
+ scripts/basic/bin2c.c                   | 2 ++
+ scripts/basic/fixdep.c                  | 2 ++
+ scripts/genksyms/Makefile               | 1 +
+ scripts/genksyms/genksyms.c             | 2 ++
+ scripts/kallsyms.c                      | 2 ++
+ scripts/kconfig/Makefile                | 3 +++
+ scripts/kconfig/conf.c                  | 2 ++
+ scripts/mod/Makefile                    | 1 +
+ scripts/mod/mk_elfconfig.c              | 2 ++
+ scripts/mod/modpost.c                   | 2 ++
+ scripts/recordmcount.c                  | 2 ++
+ scripts/selinux/genheaders/Makefile     | 2 +-
+ scripts/selinux/genheaders/genheaders.c | 1 +
+ scripts/selinux/mdp/Makefile            | 2 +-
+ scripts/selinux/mdp/mdp.c               | 2 ++
+ scripts/sortextable.c                   | 2 ++
+ scripts/unifdef.c                       | 2 ++
+ 25 files changed, 43 insertions(+), 4 deletions(-)
 
 diff --git a/arch/x86/vdso/Makefile b/arch/x86/vdso/Makefile
-index 1f3eb19..b3478cf 100644
+index 10596e431f0e..26e6cf48ff0e 100644
 --- a/arch/x86/vdso/Makefile
 +++ b/arch/x86/vdso/Makefile
-@@ -2,6 +2,9 @@
- # Building vDSO images for x86.
+@@ -4,6 +4,9 @@
  #
+ OBJECT_FILES_NON_STANDARD	:= y
  
 +KBUILD_CFLAGS += -DDBGNFO=\"$(KERNELRELEASE)\"
 +KBUILD_AFLAGS += -DDBGNFO=\"$(KERNELRELEASE)\"
@@ -26,10 +47,10 @@ index 1f3eb19..b3478cf 100644
  VDSOX32-$(CONFIG_X86_X32_ABI)	:= y
  VDSO32-$(CONFIG_X86_32)		:= y
 diff --git a/arch/x86/vdso/vclock_gettime.c b/arch/x86/vdso/vclock_gettime.c
-index c74436e..603e538 100644
+index fe52205d9263..92be9cdbae49 100644
 --- a/arch/x86/vdso/vclock_gettime.c
 +++ b/arch/x86/vdso/vclock_gettime.c
-@@ -26,6 +26,8 @@
+@@ -27,6 +27,8 @@
  
  #define gtod (&VVAR(vsyscall_gtod_data))
  
@@ -37,9 +58,9 @@ index c74436e..603e538 100644
 +
  notrace static cycle_t vread_tsc(void)
  {
- 	cycle_t ret;
+ 	cycle_t ret = (cycle_t)rdtsc_ordered();
 diff --git a/arch/x86/vdso/vdso32-setup.c b/arch/x86/vdso/vdso32-setup.c
-index 0faad64..f57656b 100644
+index 0faad646f5fd..f57656b9e60b 100644
 --- a/arch/x86/vdso/vdso32-setup.c
 +++ b/arch/x86/vdso/vdso32-setup.c
 @@ -76,6 +76,8 @@ __setup_param("vdso=", vdso32_setup, vdso_setup, 0);
@@ -52,7 +73,7 @@ index 0faad64..f57656b 100644
  				unsigned offset, unsigned size)
  {
 diff --git a/arch/x86/vdso/vdso32/note.S b/arch/x86/vdso/vdso32/note.S
-index c83f257..6e25bcc 100644
+index c83f25734696..6e25bcc8a40f 100644
 --- a/arch/x86/vdso/vdso32/note.S
 +++ b/arch/x86/vdso/vdso32/note.S
 @@ -11,6 +11,7 @@
@@ -64,7 +85,7 @@ index c83f257..6e25bcc 100644
  
  #ifdef CONFIG_XEN
 diff --git a/scripts/Makefile b/scripts/Makefile
-index 62e6cc2..befe20a 100644
+index 62e6cc222fb0..befe20a87dd8 100644
 --- a/scripts/Makefile
 +++ b/scripts/Makefile
 @@ -8,7 +8,7 @@
@@ -77,7 +98,7 @@ index 62e6cc2..befe20a 100644
  hostprogs-$(CONFIG_KALLSYMS)     += kallsyms
  hostprogs-$(CONFIG_LOGO)         += pnmtologo
 diff --git a/scripts/Makefile.build b/scripts/Makefile.build
-index d5d859c..9931699 100644
+index 61527b09ac66..63a8316fe46c 100644
 --- a/scripts/Makefile.build
 +++ b/scripts/Makefile.build
 @@ -19,7 +19,7 @@ targets :=
@@ -90,7 +111,7 @@ index d5d859c..9931699 100644
  EXTRA_LDFLAGS  :=
  asflags-y  :=
 diff --git a/scripts/asn1_compiler.c b/scripts/asn1_compiler.c
-index 91c4117..9956e77 100644
+index ec2ed45e20f6..58c8f6a21307 100644
 --- a/scripts/asn1_compiler.c
 +++ b/scripts/asn1_compiler.c
 @@ -20,6 +20,8 @@
@@ -103,7 +124,7 @@ index 91c4117..9956e77 100644
  	DIRECTIVE_ABSENT,
  	DIRECTIVE_ALL,
 diff --git a/scripts/basic/Makefile b/scripts/basic/Makefile
-index ec10d93..c3092e0 100644
+index ec10d9345bc2..c3092e084a39 100644
 --- a/scripts/basic/Makefile
 +++ b/scripts/basic/Makefile
 @@ -8,6 +8,7 @@
@@ -115,7 +136,7 @@ index ec10d93..c3092e0 100644
  hostprogs-$(CONFIG_BUILD_BIN2C)     += bin2c
  always		:= $(hostprogs-y)
 diff --git a/scripts/basic/bin2c.c b/scripts/basic/bin2c.c
-index af187e6..24ee6e4 100644
+index af187e695345..24ee6e493fcf 100644
 --- a/scripts/basic/bin2c.c
 +++ b/scripts/basic/bin2c.c
 @@ -9,6 +9,8 @@
@@ -128,7 +149,7 @@ index af187e6..24ee6e4 100644
  {
  	int ch, total = 0;
 diff --git a/scripts/basic/fixdep.c b/scripts/basic/fixdep.c
-index 078fe1d..d8a993d 100644
+index 078fe1d64e7d..d8a993d5b22f 100644
 --- a/scripts/basic/fixdep.c
 +++ b/scripts/basic/fixdep.c
 @@ -120,6 +120,8 @@
@@ -141,7 +162,7 @@ index 078fe1d..d8a993d 100644
  char *depfile;
  char *cmdline;
 diff --git a/scripts/genksyms/Makefile b/scripts/genksyms/Makefile
-index aca33b9..fe64439 100644
+index aca33b98bf63..fe64439746c7 100644
 --- a/scripts/genksyms/Makefile
 +++ b/scripts/genksyms/Makefile
 @@ -1,4 +1,5 @@
@@ -151,7 +172,7 @@ index aca33b9..fe64439 100644
  always		:= $(hostprogs-y)
  
 diff --git a/scripts/genksyms/genksyms.c b/scripts/genksyms/genksyms.c
-index 88632df..a89629b 100644
+index 88632df4381b..a89629b8acd7 100644
 --- a/scripts/genksyms/genksyms.c
 +++ b/scripts/genksyms/genksyms.c
 @@ -36,6 +36,8 @@
@@ -164,7 +185,7 @@ index 88632df..a89629b 100644
  static FILE *debugfile;
  
 diff --git a/scripts/kallsyms.c b/scripts/kallsyms.c
-index 9a11f9f..1d54453 100644
+index 9a11f9f799f4..1d544535f8de 100644
 --- a/scripts/kallsyms.c
 +++ b/scripts/kallsyms.c
 @@ -29,6 +29,8 @@
@@ -177,7 +198,7 @@ index 9a11f9f..1d54453 100644
  	unsigned long long addr;
  	unsigned int len;
 diff --git a/scripts/kconfig/Makefile b/scripts/kconfig/Makefile
-index 844bc9d..65a1b02 100644
+index 844bc9da08da..65a1b02c4d9c 100644
 --- a/scripts/kconfig/Makefile
 +++ b/scripts/kconfig/Makefile
 @@ -2,6 +2,9 @@
@@ -191,7 +212,7 @@ index 844bc9d..65a1b02 100644
  	localmodconfig localyesconfig
  
 diff --git a/scripts/kconfig/conf.c b/scripts/kconfig/conf.c
-index bde5b95..f8328c3 100644
+index bde5b95c8c19..f8328c349294 100644
 --- a/scripts/kconfig/conf.c
 +++ b/scripts/kconfig/conf.c
 @@ -17,6 +17,8 @@
@@ -204,16 +225,18 @@ index bde5b95..f8328c3 100644
  static void check_conf(struct menu *menu);
  static void xfgets(char *str, int size, FILE *in);
 diff --git a/scripts/mod/Makefile b/scripts/mod/Makefile
-index 75d59fc..ddc3339 100644
+index d36fbfc859bd..7034c0800401 100644
 --- a/scripts/mod/Makefile
 +++ b/scripts/mod/Makefile
-@@ -1,3 +1,4 @@
+@@ -1,5 +1,6 @@
+ OBJECT_FILES_NON_STANDARD := y
+ 
 +HOST_EXTRACFLAGS += -DDBGNFO=\"$(KERNELRELEASE)\"
  hostprogs-y	:= modpost mk_elfconfig
  always		:= $(hostprogs-y) empty.o
  
 diff --git a/scripts/mod/mk_elfconfig.c b/scripts/mod/mk_elfconfig.c
-index 639bca7..9babae4 100644
+index 639bca7ba559..9babae46c4f2 100644
 --- a/scripts/mod/mk_elfconfig.c
 +++ b/scripts/mod/mk_elfconfig.c
 @@ -3,6 +3,8 @@
@@ -226,7 +249,7 @@ index 639bca7..9babae4 100644
  main(int argc, char **argv)
  {
 diff --git a/scripts/mod/modpost.c b/scripts/mod/modpost.c
-index fcd78ca..c2416b3 100644
+index 2b64dcd22b32..bc0991ccf07e 100644
 --- a/scripts/mod/modpost.c
 +++ b/scripts/mod/modpost.c
 @@ -23,6 +23,8 @@
@@ -239,7 +262,7 @@ index fcd78ca..c2416b3 100644
  int modversions = 0;
  /* Warn about undefined symbols? (do so if we have vmlinux) */
 diff --git a/scripts/recordmcount.c b/scripts/recordmcount.c
-index 9c22317..52bfb47 100644
+index 9c22317778eb..52bfb472c90e 100644
 --- a/scripts/recordmcount.c
 +++ b/scripts/recordmcount.c
 @@ -40,6 +40,8 @@
@@ -252,7 +275,7 @@ index 9c22317..52bfb47 100644
  static int mmap_failed; /* Boolean flag. */
  static void *ehdr_curr; /* current ElfXX_Ehdr *  for resource cleanup */
 diff --git a/scripts/selinux/genheaders/Makefile b/scripts/selinux/genheaders/Makefile
-index 417b165..4ca9250 100644
+index 417b165008ee..4ca9250ea655 100644
 --- a/scripts/selinux/genheaders/Makefile
 +++ b/scripts/selinux/genheaders/Makefile
 @@ -1,5 +1,5 @@
@@ -263,7 +286,7 @@ index 417b165..4ca9250 100644
  always		:= $(hostprogs-y)
  clean-files	:= $(hostprogs-y)
 diff --git a/scripts/selinux/genheaders/genheaders.c b/scripts/selinux/genheaders/genheaders.c
-index 539855f..c107add 100644
+index 539855ff31f9..c107add8fe33 100644
 --- a/scripts/selinux/genheaders/genheaders.c
 +++ b/scripts/selinux/genheaders/genheaders.c
 @@ -15,6 +15,7 @@ struct security_class_mapping {
@@ -275,7 +298,7 @@ index 539855f..c107add 100644
  
  static void usage(void)
 diff --git a/scripts/selinux/mdp/Makefile b/scripts/selinux/mdp/Makefile
-index eb365b3..96052f2 100644
+index eb365b333441..96052f20cda6 100644
 --- a/scripts/selinux/mdp/Makefile
 +++ b/scripts/selinux/mdp/Makefile
 @@ -1,5 +1,5 @@
@@ -286,7 +309,7 @@ index eb365b3..96052f2 100644
  always		:= $(hostprogs-y)
  clean-files	:= $(hostprogs-y) policy.* file_contexts
 diff --git a/scripts/selinux/mdp/mdp.c b/scripts/selinux/mdp/mdp.c
-index 62b34ce..8a50fc6 100644
+index 62b34ce1f50d..8a50fc60989c 100644
 --- a/scripts/selinux/mdp/mdp.c
 +++ b/scripts/selinux/mdp/mdp.c
 @@ -29,6 +29,8 @@
@@ -299,7 +322,7 @@ index 62b34ce..8a50fc6 100644
  {
  	printf("usage: %s [-m] policy_file context_file\n", name);
 diff --git a/scripts/sortextable.c b/scripts/sortextable.c
-index 1f10e89..2aff6ba 100644
+index 1f10e89d15b4..2aff6ba8e5e8 100644
 --- a/scripts/sortextable.c
 +++ b/scripts/sortextable.c
 @@ -31,6 +31,8 @@
@@ -312,7 +335,7 @@ index 1f10e89..2aff6ba 100644
  static int mmap_failed; /* Boolean flag. */
  static void *ehdr_curr; /* current ElfXX_Ehdr *  for resource cleanup */
 diff --git a/scripts/unifdef.c b/scripts/unifdef.c
-index 7493c0e..8fd20de 100644
+index 7493c0ee51cc..8fd20debd864 100644
 --- a/scripts/unifdef.c
 +++ b/scripts/unifdef.c
 @@ -56,6 +56,8 @@
@@ -324,3 +347,6 @@ index 7493c0e..8fd20de 100644
  const char copyright[] =
      "@(#) $Version: unifdef-2.5 $\n"
      "@(#) $Author: Tony Finch (dot@dotat.at) $\n"
+-- 
+2.7.4
+
