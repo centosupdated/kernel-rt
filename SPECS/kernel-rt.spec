@@ -3,18 +3,16 @@
 
 Summary: The Linux Realtime kernel
 
-# catch building on Fedora
-%if "%{?dist}" == "" || "0%{?fedora}" != "0"
+# Force the dist to be .el7
 %global dist .el7
-%endif
 
 %global __spec_install_pre %{___build_pre}
 
 # realtimeN
-%global rtbuild 420
+%global rtbuild 424
 
 # RHEL7 build number
-%global rhel_build 514
+%global rhel_build 514.2.2
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1502,6 +1500,21 @@ fi
 %endif
 
 %changelog
+* Thu Nov 17 2016 Clark Williams <williams@redhat.com> [3.10.0-514.2.2.rt56.424.el7]
+- [rt] kernel-rt-3.10.0-514.2.2.rt56.424.el7 (Clark Williams) [1377840]
+
+* Sat Nov 05 2016 Clark Williams <williams@redhat.com> [3.10.0-514.2.1.rt56.423.el7]
+- [rt] kernel-rt-3.10.0-514.2.1.rt56.423.el7 (Clark Williams) [1377840]
+- specfile: kernel-rt-3.10.0-514.1.1.rt56.422.el7 (Clark Williams)
+- [rt] kernel-rt-3.10.0-514.1.1.rt56.422.el7 (Clark Williams) [1377840]
+
+* Wed Nov 02 2016 Clark Williams <williams@redhat.com> [3.10.0-514.1.1.rt56.422.el7]
+- [rt] kernel-rt-3.10.0-514.1.1.rt56.422.el7 (Clark Williams) [1377840]
+
+* Tue Nov 01 2016 Clark Williams <williams@redhat.com> [3.10.0-514.1.1.rt56.421.el7]
+- [rt] kernel-rt-3.10.0-514.1.1.rt56.421.el7 (Clark Williams) [1377840]
+- net: Make synchronize_rcu_expedited() conditional on !RT_FULL (Josh Cartwright) [1378172]
+
 * Wed Oct 19 2016 Clark Williams <williams@redhat.com> [3.10.0-514.rt56.420.el7]
 - [rt] kernel-rt-3.10.0-514.rt56.420.el7 (Clark Williams) [1280494]
 
