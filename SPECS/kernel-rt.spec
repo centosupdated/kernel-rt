@@ -376,10 +376,10 @@ Source19: extrakeys.pub
 
 Source31: x509.genkey
 Source32: extra_certificates
-Source33: securebootca.cer
+Source33: centos.cer
 Source34: secureboot.cer
-Source35: rheldup3.x509
-Source36: rhelkpatch1.x509
+Source35: centos-ldup.x509
+Source36: centos-kpatch.x509
 
 ### Configuration files
 Source50: kernel-%{version}-x86_64-rt.config
@@ -399,6 +399,10 @@ Patch001: avoid-debuginfo-hash-collision-scripts.patch
 
 # Empty final patch file to facilitate testing of kernel patches
 Patch999999: linux-kernel-test.patch
+Patch1000: debrand-single-cpu.patch
+Patch1001: debrand-rh_taint.patch
+Patch1002: debrand-rh-i686-cpu.patch
+
 
 BuildRoot: %{_tmppath}/kernel-%{KVERREL}-root
 
@@ -595,7 +599,7 @@ EOF
 if [ -s %{SOURCE19} ]; then
 	gpg --homedir . --no-default-keyring --keyring kernel.pub --import %{SOURCE19}
 fi
-gpg --homedir . --export --keyring ./kernel.pub Red > extract.pub
+gpg --homedir . --export --keyring ./kernel.pub CentOS > extract.pub
 gcc -o scripts/bin2c scripts/bin2c.c
 mkdir crypto/signature
 scripts/bin2c ksign_def_public_key __initdata <extract.pub >crypto/signature/key.h
@@ -714,6 +718,9 @@ cp -rl vanilla-%{kversion} linux-%{kversion}.%{_target_cpu}
 cd linux-%{kversion}.%{_target_cpu}
 
 ## Apply Patches here
+ApplyPatch debrand-single-cpu.patch
+ApplyPatch debrand-rh_taint.patch
+ApplyPatch debrand-rh-i686-cpu.patch
 ApplyPatch linux-kernel-test.patch
 
 # move off upstream version mechanism
@@ -875,7 +882,7 @@ BuildKernel() {
     fi
 # EFI SecureBoot signing, x86_64-only
 %ifarch x86_64
-    %pesign -s -i $KernelImage -o $KernelImage.signed -a %{SOURCE33} -c %{SOURCE34} -n redhatsecureboot301
+    %pesign -s -i $KernelImage -o $KernelImage.signed -a %{SOURCE33} -c %{SOURCE33} 
     mv $KernelImage.signed $KernelImage
 %endif
     $CopyKernel $KernelImage $RPM_BUILD_ROOT/%{image_install_path}/$InstallName-$KernelVer
@@ -1500,6 +1507,9 @@ fi
 %endif
 
 %changelog
+* Thu Dec 22 2016 Johnny Hughes <johnny@centos.org> [3.10.0-514.2.2.rt56.424.el7]
+- Manual CentOS Debranding
+
 * Thu Nov 17 2016 Clark Williams <williams@redhat.com> [3.10.0-514.2.2.rt56.424.el7]
 - [rt] kernel-rt-3.10.0-514.2.2.rt56.424.el7 (Clark Williams) [1377840]
 
