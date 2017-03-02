@@ -9,10 +9,10 @@ Summary: The Linux Realtime kernel
 %global __spec_install_pre %{___build_pre}
 
 # realtimeN
-%global rtbuild 430
+%global rtbuild 435
 
 # RHEL7 build number
-%global rhel_build 514.6.1
+%global rhel_build 514.10.2
 
 # The preempt RT patch level
 %global rttag rt56
@@ -120,9 +120,8 @@ Summary: The Linux Realtime kernel
 # should we do C=1 builds with sparse
 %global with_sparse	%{?_with_sparse:      1} %{?!_with_sparse:      0}
 
-%global pkg_release_simple %{rhel_build}%{?buildid}.%{rttag}.%{rtbuild}
-
-%global pkg_release %{pkg_release_simple}%{?dist}
+%global pkg_release_simple %{rhel_build}.%{rttag}.%{rtbuild}
+%global pkg_release %{rhel_build}.%{rttag}.%{rtbuild}%{?buildid}%{?dist}
 
 %global KVERREL %{rpmversion}-%{pkg_release}.%{_target_cpu}
 
@@ -362,7 +361,7 @@ BuildConflicts: rhbuildsys(DiskFree) < 7Gb
 %define debuginfo_args --strict-build-id
 %endif
 
-Source0: %{name}-%{rpmversion}-%{pkg_release_simple}.tar.xz
+Source0: %{name}-%{rpmversion}-%{pkg_release}.tar.xz
 
 Source10: sign-modules
 %define modsign_cmd %{SOURCE10}
@@ -1500,9 +1499,26 @@ fi
 %endif
 
 %changelog
-* Fri Feb 17 2017 Clark Williams <williams@redhat.com> [3.10.0-514.6.1.rt56.430.el7]
-- [rt] kernel-rt-3.10.0-514.6.1.rt56.430.el7 (Clark Williams) [1401863]
-- dccp: fix freeing skb too early for IPV6_RECVPKTINFO (Hannes Frederic Sowa) [https://bugzilla.redhat.com/show_bug.cgi?id=1423464]
+* Tue Feb 21 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-514.10.2.rt56.435.el7]
+- [rt] kernel-rt-3.10.0-514.10.2.rt56.435.el7 ("Luis Claudio R. Goncalves") [1415172]
+
+* Tue Jan 31 2017 Clark Williams <williams@redhat.com> [3.10.0-514.10.1.rt56.434.el7]
+- [rt] kernel-rt-3.10.0-514.10.1.rt56.434.el7 (Clark Williams) [1415172]
+- kvm, rt: change async pagefault code locking for rt-preempt (Rik van Riel) [1418035]
+
+* Tue Jan 31 2017 Clark Williams <williams@redhat.com> [3.10.0-514.10.1.rt56.433.el7]
+- [rt] kernel-rt-3.10.0-514.10.1.rt56.433.el7 (Clark Williams) [1415172]
+- [rt] mm: allocate 8GB of pages in update_defer_init() [1343797] (Clark Williams)
+
+* Mon Jan 23 2017 Clark Williams <williams@redhat.com> [3.10.0-514.8.1.rt56.432.el7]
+- [rt] kernel-rt-3.10.0-514.8.1.rt56.432.el7 (Clark Williams) [1415172]
+
+* Wed Jan 11 2017 Clark Williams <williams@redhat.com> [3.10.0-514.7.1.rt56.431.el7]
+- [rt] kernel-rt-3.10.0-514.7.1.rt56.431.el7 (Clark Williams) [1401863]
+- Revert "[kernel] printk: avoid livelock if another CPU printks continuously" (Clark Williams)
+
+* Thu Dec 22 2016 Clark Williams <williams@redhat.com> [3.10.0-514.7.1.rt56.430.el7]
+- [rt] kernel-rt-3.10.0-514.7.1.rt56.430.el7 (Clark Williams) [1401863]
 
 * Wed Dec 14 2016 Clark Williams <williams@redhat.com> [3.10.0-514.6.1.rt56.429.el7]
 - [rt] kernel-rt-3.10.0-514.6.1.rt56.429.el7 (Clark Williams) [1401863]
