@@ -9,10 +9,10 @@ Summary: The Linux Realtime kernel
 %global __spec_install_pre %{___build_pre}
 
 # realtimeN
-%global rtbuild 437
+%global rtbuild 438
 
 # RHEL7 build number
-%global rhel_build 514.16.1
+%global rhel_build 514.21.1
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1499,10 +1499,11 @@ fi
 %endif
 
 %changelog
-* Mon Mar 13 2017 Clark Williams <williams@redhat.com> [3.10.0-514.16.1.rt56.437.el7]
-- [rt] kernel-rt-3.10.0-514.16.1.rt56.437.el7 (Clark Williams) [1415172]
-- memcontrol: call drain_local_stock() with preemption disabled (Luiz Capitulino) [1420784]
-- memcontrol: revert "memcontrol: Prevent scheduling while atomic in cgroup code" (Luiz Capitulino) [1420784]
+* Mon Apr 24 2017 Clark Williams <williams@redhat.com> [3.10.0-514.21.1.rt56.438.el7]
+- [rt] kernel-rt-3.10.0-514.21.1.rt56.438.el7 (Clark Williams) [1415172]
+
+* Tue Apr 18 2017 Clark Williams <williams@redhat.com> [3.10.0-514.20.1.rt56.437.el7]
+- [rt] kernel-rt-3.10.0-514.20.1.rt56.437.el7 (Clark Williams) [1415172]
 
 * Sun Mar 12 2017 Clark Williams <williams@redhat.com> [3.10.0-514.16.1.rt56.436.el7]
 - [rt] kernel-rt-3.10.0-514.16.1.rt56.436.el7 (Clark Williams) [1415172]
