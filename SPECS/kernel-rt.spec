@@ -9,10 +9,10 @@ Summary: The Linux Realtime kernel
 %global __spec_install_pre %{___build_pre}
 
 # realtimeN
-%global rtbuild 438
+%global rtbuild 442
 
 # RHEL7 build number
-%global rhel_build 514.21.1
+%global rhel_build 514.26.1
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1499,6 +1499,19 @@ fi
 %endif
 
 %changelog
+* Tue Jun 20 2017 Clark Williams <williams@redhat.com> [3.10.0-514.26.1.rt56.442.el7]
+- [rt] kernel-rt-3.10.0-514.26.1.rt56.442.el7 (Clark Williams) [1415172]
+
+* Tue May 30 2017 Clark Williams <williams@redhat.com> [3.10.0-514.25.2.rt56.441.el7]
+- [rt] kernel-rt-3.10.0-514.25.2.rt56.441.el7 (Clark Williams) [1415172]
+
+* Tue May 30 2017 Clark Williams <williams@redhat.com> [3.10.0-514.25.1.rt56.440.el7]
+- [rt] kernel-rt-3.10.0-514.25.1.rt56.440.el7 (Clark Williams) [1415172]
+- net: add back the missing serialization in ip_send_unicast_reply() (Sebastian Andrzej Siewior) [1455239]
+
+* Tue May 23 2017 Clark Williams <williams@redhat.com> [3.10.0-514.24.1.rt56.439.el7]
+- [rt] kernel-rt-3.10.0-514.24.1.rt56.439.el7 (Clark Williams) [1415172]
+
 * Mon Apr 24 2017 Clark Williams <williams@redhat.com> [3.10.0-514.21.1.rt56.438.el7]
 - [rt] kernel-rt-3.10.0-514.21.1.rt56.438.el7 (Clark Williams) [1415172]
 
