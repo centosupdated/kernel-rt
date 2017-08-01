@@ -3,19 +3,22 @@
 
 Summary: The Linux Realtime kernel
 
-# Force the dist to be .el7
+# catch building on Fedora
+%if "%{?dist}" == "" || "0%{?fedora}" != "0"
 %global dist .el7
-
-%global __spec_install_pre %{___build_pre}
+%endif
 
 # realtimeN
-%global rtbuild 442
+%global rtbuild 617
 
 # RHEL7 build number
-%global rhel_build 514.26.1
+%global rhel_build 693
 
 # The preempt RT patch level
 %global rttag rt56
+
+# The Build ID
+# %%define buildid .local
 
 # For a kernel released for public testing, released_kernel should be 1.
 # For internal testing builds during development, it should be 0.
@@ -34,7 +37,6 @@ Summary: The Linux Realtime kernel
 %bcond_with    perf
 %bcond_with    firmware
 %bcond_without debuginfo
-%bcond_without dracut
 
 # What parts do we want to build?  We must build at least one kernel.
 # These are the kernels that are built IF the architecture allows it.
@@ -55,39 +57,7 @@ Summary: The Linux Realtime kernel
 # Verbose output?
 # %%global verbose V=1
 
-# use dracut or mkinitrd?
-%global use_dracut    %{with dracut}
-
-# Versions of various parts
-
-# Polite request for people who spin their own kernel rpms:
-# please modify the "buildid" define in a way that identifies
-# that the kernel isn't the stock distribution kernel, for example,
-# by setting the define to ".local" or ".bz123456"
-#
-# %%define buildid .local
-
-%global rhel 1
-%if %{rhel}
-%global distro_build  0
 %global signmodules 1
-%else
-# fedora_build defines which build revision of this kernel version we're
-# building. Rather than incrementing forever, as with the prior versioning
-# setup, we set fedora_cvs_origin to the current cvs revision s/1.// of the
-# kernel spec when the kernel is rebased, so fedora_build automatically
-# works out to the offset from the rebase, so it doesn't get too ginormous.
-#
-# If you're building on a branch, the RCS revision will be something like
-# 1.1205.1.1.  In this case we drop the initial 1, subtract fedora_cvs_origin
-# from the second number, and then append the rest of the RCS string as is.
-# Don't stare at the awk too long, you'll go blind.
-%global fedora_cvs_origin   1462
-%global fedora_cvs_revision() %2
-%global distro_build %(echo %{fedora_cvs_origin}.%{fedora_cvs_revision $Revision: 1.694 $} | awk -F . '{ OFS = "."; ORS = ""; print $3 - $1 ; i = 4 ; OFS = ""; while (i <= NF) { print ".", $i ; i++} }')
-%global distro_build %{fedora_build}
-%global signmodules 0
-%endif
 
 # if patch fuzzy patch applying will be forbidden
 %global with_fuzzy_patches 0
@@ -103,9 +73,6 @@ Summary: The Linux Realtime kernel
 # The following build options are enabled by default.
 # Use either --without <opt> in your rpmbuild command or force values
 # to 0 in here to disable them.
-#
-# perf noarch subpkg
-%global with_vdso_install 1
 
 # Build the kernel-doc package, but don't fail the build if it botches.
 # Here "true" means "continue" and "false" means "fail the build".
@@ -166,10 +133,8 @@ Summary: The Linux Realtime kernel
 
 %global all_x86 i386 i686
 
-%if %{with_vdso_install}
 # These arches install vdso/ directories.
-%global vdso_arches %{all_x86} x86_64
-%endif
+%define vdso_arches %{all_x86} x86_64
 
 
 # don't do debug builds on anything but i686 and x86_64
@@ -211,7 +176,7 @@ Summary: The Linux Realtime kernel
 %global oldconfig_target oldconfig
 
 # Should make listnewconfig fail if there's config options
-# # printed out?
+# printed out?
 %define listnewconfig_fail 1
 
 # To temporarily exclude an architecture from being built, add it to
@@ -243,7 +208,7 @@ Summary: The Linux Realtime kernel
 # First the general kernel 3.0 required versions as per
 # Documentation/Changes
 #
-%global kernel_dot_org_conflicts  ppp < 2.4.3-3, isdn4k-utils < 3.2-32, nfs-utils < 1.0.7-12, e2fsprogs < 1.37-4, util-linux < 2.12, jfsutils < 1.1.7-2, reiserfs-utils < 3.6.19-2, xfsprogs < 2.6.13-4, procps < 3.2.5-6.3, oprofile < 0.9.1-2, device-mapper-libs < 1.02.63-2, mdadm < 3.2.1-5
+%define kernel_dot_org_conflicts  ppp < 2.4.3-3, isdn4k-utils < 3.2-32, nfs-utils < 1.0.7-12, e2fsprogs < 1.37-4, util-linux < 2.12, jfsutils < 1.1.7-2, reiserfs-utils < 3.6.19-2, xfsprogs < 2.6.13-4, procps < 3.2.5-6.3, oprofile < 0.9.1-2, device-mapper-libs < 1.02.63-2, mdadm < 3.2.1-5
 
 #
 # Then a series of requirements that are distribution specific, either
@@ -251,23 +216,20 @@ Summary: The Linux Realtime kernel
 # problems with the newer kernel or lack certain things that make
 # integration in the distro harder than needed.
 #
-%global package_conflicts initscripts < 7.23, udev < 145-11, iptables < 1.3.2-1, ipw2200-firmware < 2.4, iwl4965-firmware < 228.57.2, selinux-policy-targeted < 1.25.3-14, squashfs-tools < 4.0, wireless-tools < 29-3
+%define package_conflicts initscripts < 7.23, udev < 063-6, iptables < 1.3.2-1, ipw2200-firmware < 2.4, iwl4965-firmware < 228.57.2, selinux-policy-targeted < 1.25.3-14, squashfs-tools < 4.0, wireless-tools < 29-3, xfsprogs < 4.3.0, kmod < 20-9, kexec-tools < 2.0.14-3
 
 # We moved the drm include files into kernel-headers, make sure there's
 # a recent enough libdrm-devel on the system that doesn't have those.
-%global kernel_headers_conflicts libdrm-devel < 2.4.0-0.15
+%define kernel_headers_conflicts libdrm-devel < 2.4.0-0.15
 
 #
 # Packages that need to be installed before the kernel is, because the %%post
 # scripts use them.
 #
-%global kernel_prereq  fileutils, module-init-tools >= 3.16-2, initscripts >= 8.11.1-1, grubby >= 8.28-2, rt-setup >= 1.55
 
-%if %{use_dracut}
-%global initrd_prereq  dracut-kernel >= 001-7
-%else
-%global initrd_prereq  mkinitrd >= 6.0.61-1
-%endif
+%define kernel_prereq  fileutils, module-init-tools >= 3.16-2, initscripts >= 8.11.1-1, grubby >= 8.28-2, rt-setup >= 1.55
+
+%define initrd_prereq  dracut >= 033-502
 
 #
 # This macro does requires, provides, conflicts, obsoletes for a kernel package.
@@ -285,8 +247,9 @@ Provides: kernel-modeset = 1\
 Provides: kernel-uname-r = %{KVERREL}%{?1:.%{1}}\
 Requires(pre): %{kernel_prereq}\
 Requires(pre): %{initrd_prereq}\
-Requires(pre): linux-firmware >= 20150904-43\
+Requires(pre): linux-firmware >= 20170606-55\
 Requires(post): %{_sbindir}/new-kernel-pkg\
+Requires(post): system-release\
 Requires(preun): %{_sbindir}/new-kernel-pkg\
 Conflicts: %{kernel_dot_org_conflicts}\
 Conflicts: %{package_conflicts}\
@@ -315,53 +278,47 @@ Provides: kernel-rt-drm = 4.3.0
 Provides: kernel-rt-%{_target_cpu} = %{rpmversion}-%{pkg_release}
 
 %kernel_reqprovconf
-%ifarch x86_64
-Obsoletes: kernel-smp
-%endif
 
 #
 # List the packages used during the kernel build
 #
 BuildRequires: module-init-tools, patch >= 2.5.4, bash >= 2.03, sh-utils, tar
-BuildRequires: bzip2, findutils, gzip, m4, perl, make >= 3.78, diffutils, gawk
-BuildRequires: gcc >= 3.4.2, binutils >= 2.12, redhat-rpm-config
-BuildRequires: hostname, net-tools, patchutils, rpm-build >= 4.8.0-7, bc
+BuildRequires: xz, findutils, gzip, m4, perl, make >= 3.78, diffutils, gawk
+BuildRequires: gcc >= 3.4.2, binutils >= 2.25, redhat-rpm-config >= 9.1.0-55
+BuildRequires: hostname, net-tools, patchutils, bc
+BuildRequires: xmlto, asciidoc
 BuildRequires: openssl
 BuildRequires: hmaccalc
 BuildRequires: elfutils-libelf-devel
+BuildRequires: python-devel, newt-devel, perl(ExtUtils::Embed)
 %ifarch x86_64
 BuildRequires: pesign >= 0.109-4
-%endif
-Buildrequires: xz
-%if %{builddoc}
-BuildRequires: xmlto
-BuildRequires: asciidoc
 %endif
 %if %{with_sparse}
 BuildRequires: sparse >= 0.4.1
 %endif
 %if %{buildrt}
 %if %{buildperf}
-BuildRequires: elfutils-libelf-devel zlib-devel binutils-devel newt-devel python-devel perl(ExtUtils::Embed)
-BuildRequires: elfutils-devel asciidoc xmlto
+BuildRequires: elfutils-devel zlib-devel binutils-devel bison
 BuildRequires: audit-libs-devel
+BuildRequires: java-devel
+BuildRequires: numactl-devel
 %endif
 %endif
 %if %{signmodules}
 BuildRequires: gnupg
 %endif
-BuildRequires: python
-
-BuildConflicts: rhbuildsys(DiskFree) < 7Gb
 
 %if %{fancy_debuginfo}
-# Fancy new debuginfo generation introduced in Fedora 8.
-# Note this must be a define since it needs to be overridden in some macro
-# expansions
-%define debuginfo_args --strict-build-id
+# Fancy new debuginfo generation introduced in Fedora 8/RHEL 6.
+# The -r flag to find-debuginfo.sh invokes eu-strip --reloc-debug-sections
+# which reduces the number of relocations in kernel module .ko.debug files and
+# was introduced with rpm 4.9 and elfutils 0.153.
+BuildRequires: rpm-build >= 4.9.0-1, elfutils >= 0.153-1
+%define debuginfo_args --strict-build-id -r
 %endif
 
-Source0: %{name}-%{rpmversion}-%{pkg_release}.tar.xz
+Source0: %{name}-%{rpmversion}-%{pkg_release_simple}.tar.xz
 
 Source10: sign-modules
 %define modsign_cmd %{SOURCE10}
@@ -414,13 +371,14 @@ Linux operating system.  The kernel handles the basic functions
 of the operating system: memory allocation, process allocation, device
 input and output, etc.
 
-This kernel has been compiled withe the RT patch applied and is intended
+This kernel has been compiled with the RT patch applied and is intended
 for use in deterministic response-time situations
 
 
 %package doc
 Summary: Various documentation bits found in the kernel source
 Group: Documentation
+AutoReqProv: no
 %description doc
 This package contains documentation files from the kernel
 source. Various bits of information about the Linux kernel and the
@@ -433,7 +391,7 @@ options that can be passed to Linux kernel modules at load time.
 %package headers
 Summary: Header files for the Linux kernel for use by glibc
 Group: Development/System
-Obsoletes: glibc-kernheaders
+Obsoletes: glibc-kernheaders < 3.0-46
 Provides: glibc-kernheaders = 3.0-46
 %description headers
 Kernel-headers includes the C header files that specify the interface
@@ -862,13 +820,9 @@ BuildKernel() {
     mkdir -p $RPM_BUILD_ROOT/%{image_install_path}
     install -m 644 .config $RPM_BUILD_ROOT/boot/config-$KernelVer
     install -m 644 System.map $RPM_BUILD_ROOT/boot/System.map-$KernelVer
-%if %{use_dracut}
     # We estimate the size of the initramfs because rpm needs to take this size
     # into consideration when performing disk space calculations. (See bz #530778)
     dd if=/dev/zero of=$RPM_BUILD_ROOT/boot/initramfs-$KernelVer.img bs=1M count=20
-%else
-    dd if=/dev/zero of=$RPM_BUILD_ROOT/boot/initrd-$KernelVer.img bs=1M count=5
-%endif
     if [ -f arch/$Arch/boot/zImage.stub ]; then
       cp arch/$Arch/boot/zImage.stub $RPM_BUILD_ROOT/%{image_install_path}/zImage.stub-$KernelVer || :
     fi
@@ -997,7 +951,7 @@ BuildKernel() {
     collect_modules_list block 'ata_scsi_ioctl|scsi_add_host|scsi_add_host_with_dma|blk_alloc_queue|blk_init_queue|register_mtd_blktrans|scsi_esp_register|scsi_register_device_handler|blk_queue_physical_block_size' 'pktcdvd.ko|dm-mod.ko'
     collect_modules_list drm 'drm_open|drm_init'
     collect_modules_list modesetting 'drm_crtc_init'
-    collect_modules_list kvm 'kvm_init'
+    collect_modules_list kvm 'kvm_init|kvmgt_init'
 
     # detect missing or incorrect license tags
     rm -f modinfo
@@ -1287,10 +1241,7 @@ if [ $? -ne 0 ]\
 then\
 	NEWKERNARGS="--kernel-args=\"crashkernel=auto\""\
 fi\
-NKPARGS="--mkinitrd --depmod --update"\
-%if %{use_dracut}\
-NKPARGS="$NKPARGS --dracut"\
-%endif\
+NKPARGS="--mkinitrd --depmod --update --dracut"\
 /sbin/new-kernel-pkg --package kernel-rt $NKPARGS %{KVERREL}%{?1:.%{1}} $NEWKERNARGS || exit $?\
 }\
 /sbin/new-kernel-pkg --package kernel-rt --rpmposttrans %{KVERREL}%{?1:.%{1}} || exit $?\
@@ -1427,6 +1378,7 @@ fi
 /boot/System.map-%{KVERREL}%{?2:.%{2}}\
 /boot/config-%{KVERREL}%{?2:.%{2}}\
 %exclude /lib/modules/%{KVERREL}%{?2:.%{2}}/kernel/arch/x86/kvm\
+%exclude /lib/modules/%{KVERREL}%{?2:.%{2}}/kernel/drivers/gpu/drm/i915/gvt\
 %exclude /lib/modules/%{KVERREL}%{?2:.%{2}}/modules.kvm\
 %dir /lib/modules/%{KVERREL}%{?2:.%{2}}\
 /lib/modules/%{KVERREL}%{?2:.%{2}}/kernel\
@@ -1440,11 +1392,7 @@ fi
 /etc/ld.so.conf.d/kernel-rt-%{KVERREL}%{?2:.%{2}}.conf\
 %endif\
 /lib/modules/%{KVERREL}%{?2:.%{2}}/modules.*\
-%if %{use_dracut}\
 %ghost /boot/initramfs-%{KVERREL}%{?2:.%{2}}.img\
-%else\
-%ghost /boot/initrd-%{KVERREL}%{?2:.%{2}}.img\
-%endif\
 %{expand:%%files %{?2:%{2}-}devel}\
 %defattr(-,root,root)\
 %dir /usr/src/kernels\
@@ -1467,6 +1415,7 @@ fi
 %endif\
 %endif\
 %exclude %{debuginfodir}/lib/modules/%{KVERREL}%{?2:.%{2}}/kernel/arch/x86/kvm\
+%exclude %{debuginfodir}/lib/modules/%{KVERREL}%{?2:.%{2}}/kernel/drivers/gpu/drm/i915/gvt\
 %{debuginfodir}/lib/modules/%{KVERREL}%{?2:.%{2}}\
 %{debuginfodir}/usr/src/kernels/%{KVERREL}%{?2:.%{2}}\
 %{debuginfodir}/boot/System.map-%{KVERREL}%{?2:.%{2}}\
@@ -1478,9 +1427,11 @@ fi
 %{expand:%%files %{?2:%{2}-}kvm}\
 /lib/modules/%{KVERREL}%{?2:.%{2}}/modules.kvm\
 /lib/modules/%{KVERREL}%{?2:.%{2}}/kernel/arch/x86/kvm\
+/lib/modules/%{KVERREL}%{?2:.%{2}}/kernel/drivers/gpu/drm/i915/gvt\
 %{expand:%%files %{?2:%{2}-}kvm-debuginfo}\
 %dir %{debuginfodir}/lib/modules/%{KVERREL}%{?2:.%{2}}/kernel/arch/x86/kvm\
 %{debuginfodir}/lib/modules/%{KVERREL}%{?2:.%{2}}/kernel/arch/x86/kvm\
+%{debuginfodir}/lib/modules/%{KVERREL}%{?2:.%{2}}/kernel/drivers/gpu/drm/i915/gvt\
 %endif\
 %{nil}
 
@@ -1499,81 +1450,650 @@ fi
 %endif
 
 %changelog
-* Tue Jun 20 2017 Clark Williams <williams@redhat.com> [3.10.0-514.26.1.rt56.442.el7]
-- [rt] kernel-rt-3.10.0-514.26.1.rt56.442.el7 (Clark Williams) [1415172]
+* Thu Jul 06 2017 Clark Williams <williams@redhat.com> [3.10.0-693.rt56.617.el7]
+- [rt] kernel-rt-3.10.0-693.rt56.617.el7 (Clark Williams) [1391779]
 
-* Tue May 30 2017 Clark Williams <williams@redhat.com> [3.10.0-514.25.2.rt56.441.el7]
-- [rt] kernel-rt-3.10.0-514.25.2.rt56.441.el7 (Clark Williams) [1415172]
+* Thu Jul 06 2017 Clark Williams <williams@redhat.com> [3.10.0-692.rt56.616.el7]
+- [rt] kernel-rt-3.10.0-692.rt56.616.el7 (Clark Williams) [1391779]
 
-* Tue May 30 2017 Clark Williams <williams@redhat.com> [3.10.0-514.25.1.rt56.440.el7]
-- [rt] kernel-rt-3.10.0-514.25.1.rt56.440.el7 (Clark Williams) [1415172]
-- net: add back the missing serialization in ip_send_unicast_reply() (Sebastian Andrzej Siewior) [1455239]
+* Thu Jun 29 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-691.rt56.615.el7]
+- [rt] kernel-rt-3.10.0-691.rt56.615.el7 ("Luis Claudio R. Goncalves") [1391779]
 
-* Tue May 23 2017 Clark Williams <williams@redhat.com> [3.10.0-514.24.1.rt56.439.el7]
-- [rt] kernel-rt-3.10.0-514.24.1.rt56.439.el7 (Clark Williams) [1415172]
+* Wed Jun 28 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-690.rt56.614.el7]
+- [rt] kernel-rt-3.10.0-690.rt56.614.el7 ("Luis Claudio R. Goncalves") [1391779]
 
-* Mon Apr 24 2017 Clark Williams <williams@redhat.com> [3.10.0-514.21.1.rt56.438.el7]
-- [rt] kernel-rt-3.10.0-514.21.1.rt56.438.el7 (Clark Williams) [1415172]
+* Tue Jun 27 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-689.rt56.613.el7]
+- [rt] kernel-rt-3.10.0-689.rt56.613.el7 ("Luis Claudio R. Goncalves") [1391779]
 
-* Tue Apr 18 2017 Clark Williams <williams@redhat.com> [3.10.0-514.20.1.rt56.437.el7]
-- [rt] kernel-rt-3.10.0-514.20.1.rt56.437.el7 (Clark Williams) [1415172]
+* Tue Jun 27 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-688.rt56.612.el7]
+- [rt] kernel-rt-3.10.0-688.rt56.612.el7 ("Luis Claudio R. Goncalves") [1391779]
 
-* Sun Mar 12 2017 Clark Williams <williams@redhat.com> [3.10.0-514.16.1.rt56.436.el7]
-- [rt] kernel-rt-3.10.0-514.16.1.rt56.436.el7 (Clark Williams) [1415172]
+* Tue Jun 27 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-687.rt56.611.el7]
+- [rt] kernel-rt-3.10.0-687.rt56.611.el7 ("Luis Claudio R. Goncalves") [1391779]
+- tick: sched: Remove hrtimer_active() checks (Prarit Bhargava) [1217140]
+- tick: sched: add missing bits of commit 52fccf5 ("Luis Claudio R. Goncalves")
+- tick: nohz: Rework next timer evaluation (Prarit Bhargava) [1217140]
 
-* Mon Mar 06 2017 Clark Williams <williams@redhat.com> [3.10.0-514.15.1.rt56.435.el7]
-- [rt] kernel-rt-3.10.0-514.15.1.rt56.435.el7 (Clark Williams) [1415172]
+* Wed Jun 21 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-686.rt56.610.el7]
+- [rt] kernel-rt-3.10.0-686.rt56.610.el7 ("Luis Claudio R. Goncalves") [1391779]
 
-* Tue Jan 31 2017 Clark Williams <williams@redhat.com> [3.10.0-514.10.1.rt56.434.el7]
-- [rt] kernel-rt-3.10.0-514.10.1.rt56.434.el7 (Clark Williams) [1415172]
-- kvm, rt: change async pagefault code locking for rt-preempt (Rik van Riel) [1418035]
+* Tue Jun 20 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-685.rt56.609.el7]
+- [rt] kernel-rt-3.10.0-685.rt56.609.el7 ("Luis Claudio R. Goncalves") [1391779]
 
-* Tue Jan 31 2017 Clark Williams <williams@redhat.com> [3.10.0-514.10.1.rt56.433.el7]
-- [rt] kernel-rt-3.10.0-514.10.1.rt56.433.el7 (Clark Williams) [1415172]
-- [rt] mm: allocate 8GB of pages in update_defer_init() [1343797] (Clark Williams)
+* Mon Jun 19 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-684.rt56.608.el7]
+- [rt] kernel-rt-3.10.0-684.rt56.608.el7 ("Luis Claudio R. Goncalves") [1391779]
 
-* Mon Jan 23 2017 Clark Williams <williams@redhat.com> [3.10.0-514.8.1.rt56.432.el7]
-- [rt] kernel-rt-3.10.0-514.8.1.rt56.432.el7 (Clark Williams) [1415172]
+* Mon Jun 19 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-683.rt56.607.el7]
+- [rt] kernel-rt-3.10.0-683.rt56.607.el7 ("Luis Claudio R. Goncalves") [1391779]
 
-* Wed Jan 11 2017 Clark Williams <williams@redhat.com> [3.10.0-514.7.1.rt56.431.el7]
-- [rt] kernel-rt-3.10.0-514.7.1.rt56.431.el7 (Clark Williams) [1401863]
-- Revert "[kernel] printk: avoid livelock if another CPU printks continuously" (Clark Williams)
+* Fri Jun 16 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-682.rt56.606.el7]
+- [rt] kernel-rt-3.10.0-682.rt56.606.el7 ("Luis Claudio R. Goncalves") [1391779]
 
-* Thu Dec 22 2016 Clark Williams <williams@redhat.com> [3.10.0-514.7.1.rt56.430.el7]
-- [rt] kernel-rt-3.10.0-514.7.1.rt56.430.el7 (Clark Williams) [1401863]
+* Wed Jun 14 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-681.rt56.605.el7]
+- [rt] kernel-rt-3.10.0-681.rt56.605.el7 ("Luis Claudio R. Goncalves") [1391779]
 
-* Wed Dec 14 2016 Clark Williams <williams@redhat.com> [3.10.0-514.6.1.rt56.429.el7]
-- [rt] kernel-rt-3.10.0-514.6.1.rt56.429.el7 (Clark Williams) [1401863]
-- [rt] specfile changelog cleanup (Clark Williams)
+* Mon Jun 12 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-680.rt56.604.el7]
+- [rt] kernel-rt-3.10.0-680.rt56.604.el7 ("Luis Claudio R. Goncalves") [1391779]
+- Revert "kernel: migrate_disable() do fastpath in atomic & irqs-off" (Daniel Bristot de Oliveira) [1441552]
+- Revert "kernel: softirq: unlock with irqs on" (Daniel Bristot de Oliveira) [1441552]
+- Revert "sched: fixup migrate disable (all tasks were bound to CPU0)" (Daniel Bristot de Oliveira) [1441552]
 
-* Tue Dec 13 2016 Clark Williams <williams@redhat.com> [3.10.0-514.6.1.rt56.428.el7]
-- [rt] kernel-rt-3.10.0-514.6.1.rt56.428.el7 (Clark Williams) [1401863]
+* Mon Jun 12 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-680.rt56.603.el7]
+- [rt] kernel-rt-3.10.0-680.rt56.603.el7 ("Luis Claudio R. Goncalves") [1391779]
 
-* Tue Dec 13 2016 Clark Williams <williams@redhat.com> [3.10.0-514.6.1.rt56.427.el7]
-- [rt] kernel-rt-3.10.0-514.6.1.rt56.427.el7 (Clark Williams) [1377840]
+* Wed Jun 07 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-679.rt56.602.el7]
+- [rt] kernel-rt-3.10.0-679.rt56.602.el7 ("Luis Claudio R. Goncalves") [1391779]
+- KVM: x86: remove irq disablement around KVM_SET_CLOCK/KVM_GET_CLOCK (Marcelo Tosatti) [1459056]
 
-* Thu Dec 08 2016 Clark Williams <williams@redhat.com> [3.10.0-514.5.1.rt56.426.el7]
-- [rt] kernel-rt-3.10.0-514.5.1.rt56.426.el7 (Clark Williams) [1377840]
-- [rt] net: Always disable irqs in napi_schedule*() (Steven Rostedt) [1402837]
+* Tue Jun 06 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-679.rt56.601.el7]
+- [rt] kernel-rt-3.10.0-679.rt56.601.el7 ("Luis Claudio R. Goncalves") [1391779]
 
-* Mon Dec 05 2016 Clark Williams <williams@redhat.com> [3.10.0-514.5.1.rt56.425.el7]
-- [rt] kernel-rt-3.10.0-514.5.1.rt56.425.el7 (Clark Williams) [1377840]
-- [rt] dm: Make rt aware (Thomas Gleixner) [1400930]
+* Mon Jun 05 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-678.rt56.600.el7]
+- [rt] kernel-rt-3.10.0-678.rt56.600.el7 ("Luis Claudio R. Goncalves") [1391779]
 
-* Thu Nov 17 2016 Clark Williams <williams@redhat.com> [3.10.0-514.2.2.rt56.424.el7]
-- [rt] kernel-rt-3.10.0-514.2.2.rt56.424.el7 (Clark Williams) [1377840]
+* Mon Jun 05 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-677.rt56.599.el7]
+- [rt] kernel-rt-3.10.0-677.rt56.599.el7 ("Luis Claudio R. Goncalves") [1391779]
 
-* Sat Nov 05 2016 Clark Williams <williams@redhat.com> [3.10.0-514.2.1.rt56.423.el7]
-- [rt] kernel-rt-3.10.0-514.2.1.rt56.423.el7 (Clark Williams) [1377840]
-- specfile: kernel-rt-3.10.0-514.1.1.rt56.422.el7 (Clark Williams)
-- [rt] kernel-rt-3.10.0-514.1.1.rt56.422.el7 (Clark Williams) [1377840]
+* Mon Jun 05 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-676.rt56.598.el7]
+- [rt] kernel-rt-3.10.0-676.rt56.598.el7 ("Luis Claudio R. Goncalves") [1391779]
+- usb,dma: do not disable interrupts at device_dma_allocations() ("Luis Claudio R. Goncalves") [1443711]
 
-* Wed Nov 02 2016 Clark Williams <williams@redhat.com> [3.10.0-514.1.1.rt56.422.el7]
-- [rt] kernel-rt-3.10.0-514.1.1.rt56.422.el7 (Clark Williams) [1377840]
+* Tue May 30 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-675.rt56.597.el7]
+- [rt] kernel-rt-3.10.0-675.rt56.597.el7 ("Luis Claudio R. Goncalves") [1391779]
+- [kernel] nohz: Fix collision between tick and other hrtimers ("Luis Claudio R. Goncalves") [1426317]
 
-* Tue Nov 01 2016 Clark Williams <williams@redhat.com> [3.10.0-514.1.1.rt56.421.el7]
-- [rt] kernel-rt-3.10.0-514.1.1.rt56.421.el7 (Clark Williams) [1377840]
+* Tue May 30 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-675.rt56.596.el7]
+- [rt] kernel-rt-3.10.0-675.rt56.596.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Tue May 30 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-674.rt56.595.el7]
+- [rt] kernel-rt-3.10.0-674.rt56.595.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon May 29 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-673.rt56.594.el7]
+- [rt] kernel-rt-3.10.0-673.rt56.594.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri May 26 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-672.rt56.593.el7]
+- [rt] kernel-rt-3.10.0-672.rt56.593.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed May 24 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-671.rt56.592.el7]
+- [rt] kernel-rt-3.10.0-671.rt56.592.el7 ("Luis Claudio R. Goncalves") [1391779]
+- usb: Use _nort in usb_hcd_pci_remove (Nate Dailey) [1443711]
+
+* Tue May 23 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-671.rt56.591.el7]
+- [rt] kernel-rt-3.10.0-671.rt56.591.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri May 19 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-670.rt56.590.el7]
+- [rt] kernel-rt-3.10.0-670.rt56.590.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri May 19 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-669.rt56.589.el7]
+- [rt] kernel-rt-3.10.0-669.rt56.589.el7 ("Luis Claudio R. Goncalves") [1391779]
+- drm: i915: kvmgt needs unknown symbol [1452240]
+
+* Thu May 18 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-669.rt56.588.el7]
+- [rt] kernel-rt-3.10.0-669.rt56.588.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed May 17 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-668.rt56.587.el7]
+- [rt] kernel-rt-3.10.0-668.rt56.587.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Tue May 16 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-667.rt56.586.el7]
+- [rt] kernel-rt-3.10.0-667.rt56.586.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu May 11 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-666.rt56.585.el7]
+- [rt] kernel-rt-3.10.0-666.rt56.585.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu May 11 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-665.rt56.584.el7]
+- [rt] kernel-rt-3.10.0-665.rt56.584.el7 ("Luis Claudio R. Goncalves") [1391779]
+- smpboot: RT does not know x86_hyper_xen_hvm ("Luis Claudio R. Goncalves")
+- net: dev: always take qdisc's busylock in __dev_xmit_skb() (Sebastian Andrzej Siewior) [1430074]
+
+* Mon May 08 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-664.rt56.583.el7]
+- [rt] kernel-rt-3.10.0-664.rt56.583.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu May 04 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-663.rt56.582.el7]
+- [rt] kernel-rt-3.10.0-663.rt56.582.el7 ("Luis Claudio R. Goncalves") [1391779]
+- rwsem/rt: get rid of referernces to rtmutex_chainwalk enums from upstream (Clark Williams) [1438512]
+- rwsem/rt: Lift single reader restriction (Thomas Gleixner) [1438512]
+- rtmutex: Provide locked slowpath (Thomas Gleixner) [1438512]
+- rtmutex: Provide rt_mutex_lock_state() (Thomas Gleixner) [1438512]
+- rtmutex: Make lock_killable work (Thomas Gleixner) [1438512]
+
+* Tue May 02 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-663.rt56.581.el7]
+- [rt] kernel-rt-3.10.0-663.rt56.581.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Tue May 02 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-662.rt56.580.el7]
+- [rt] kernel-rt-3.10.0-662.rt56.580.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon May 01 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-661.rt56.579.el7]
+- [rt] kernel-rt-3.10.0-661.rt56.579.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Sun Apr 30 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-660.rt56.578.el7]
+- [rt] kernel-rt-3.10.0-660.rt56.578.el7 ("Luis Claudio R. Goncalves") [1391779]
+- sched: add required fixes on RT to use resched_curr() ("Luis Claudio R. Goncalves")
+
+* Thu Apr 27 2017 Clark Williams <williams@redhat.com> [3.10.0-659.rt56.577.el7]
+- [rt] kernel-rt-3.10.0-659.rt56.577.el7 (Clark Williams) [1391779]
+
+* Thu Apr 27 2017 Clark Williams <williams@redhat.com> [3.10.0-658.rt56.576.el7]
+- [rt] kernel-rt-3.10.0-658.rt56.576.el7 (Clark Williams) [1391779]
+- sas-ata/isci: dont't disable interrupts in qc_issue handler (Paul Gortmaker)
+
+* Mon Apr 24 2017 Clark Williams <williams@redhat.com> [3.10.0-657.rt56.575.el7]
+- [rt] kernel-rt-3.10.0-657.rt56.575.el7 (Clark Williams) [1391779]
+
+* Thu Apr 20 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-656.rt56.574.el7]
+- [rt] kernel-rt-3.10.0-656.rt56.574.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Apr 19 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-655.rt56.573.el7]
+- [rt] kernel-rt-3.10.0-655.rt56.573.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Tue Apr 18 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-654.rt56.572.el7]
+- [rt] kernel-rt-3.10.0-654.rt56.572.el7 ("Luis Claudio R. Goncalves") [1391779]
+- [block] blk-mq: use swait in blk_mq_freeze_queue_wait_timeout ("Luis Claudio R. Goncalves")
+
+* Mon Apr 17 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-653.rt56.571.el7]
+- [rt] kernel-rt-3.10.0-653.rt56.571.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Apr 17 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-652.rt56.570.el7]
+- [rt] kernel-rt-3.10.0-652.rt56.570.el7 ("Luis Claudio R. Goncalves") [1391779]
+- gpu, i915: avoid lockdep trickery in RT ("Luis Claudio R. Goncalves")
+- gpu: don't check for the lock owner. (Sebastian Andrzej Siewior)
+
+* Thu Apr 13 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-651.rt56.569.el7]
+- [rt] kernel-rt-3.10.0-651.rt56.569.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Apr 12 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-650.rt56.568.el7]
+- [rt] kernel-rt-3.10.0-650.rt56.568.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Apr 12 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-649.rt56.567.el7]
+- [rt] kernel-rt-3.10.0-649.rt56.567.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Tue Apr 11 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-648.rt56.566.el7]
+- [rt] kernel-rt-3.10.0-648.rt56.566.el7 ("Luis Claudio R. Goncalves") [1391779]
+- fs: dcache: Use cpu_chill() in trylock loops (Thomas Gleixner) [1429951]
+- ipc/msg: Implement lockless pipelined wakeups (v4) (Sebastian Andrzej Siewior) [1429640]
+
+* Mon Apr 10 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-648.rt56.565.el7]
+- [rt] kernel-rt-3.10.0-648.rt56.565.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Apr 10 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-647.rt56.564.el7]
+- [rt] kernel-rt-3.10.0-647.rt56.564.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Sat Apr 08 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-646.rt56.563.el7]
+- [rt] kernel-rt-3.10.0-646.rt56.563.el7 ("Luis Claudio R. Goncalves") [1391779]
+- stop_machine: Remove stop_cpus_lock and lg_double_lock/unlock() (Oleg Nesterov) [1434616]
+
+* Fri Apr 07 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-646.rt56.562.el7]
+- [rt] kernel-rt-3.10.0-646.rt56.562.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri Apr 07 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-645.rt56.561.el7]
+- [rt] kernel-rt-3.10.0-645.rt56.561.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Apr 06 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-644.rt56.560.el7]
+- [rt] kernel-rt-3.10.0-644.rt56.560.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Apr 05 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-643.rt56.559.el7]
+- [rt] kernel-rt-3.10.0-643.rt56.559.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Tue Apr 04 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-642.rt56.558.el7]
+- [rt] kernel-rt-3.10.0-642.rt56.558.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Apr 03 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-641.rt56.557.el7]
+- [rt] kernel-rt-3.10.0-641.rt56.557.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Apr 03 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-640.rt56.556.el7]
+- [rt] kernel-rt-3.10.0-640.rt56.556.el7 ("Luis Claudio R. Goncalves") [1391779]
+- lockdep: selftest: fix warnings due to missing PREEMPT_RT conditionals (Josh Cartwright) [1427991]
+- latencyhist: disable jump-labels (Sebastian Andrzej Siewior) [1425780]
+- tty: serial: 8250: don't take the trylock during oops (Sebastian Andrzej Siewior) [1421801]
+
+* Mon Apr 03 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-640.rt56.555.el7]
+- [rt] kernel-rt-3.10.0-640.rt56.555.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Apr 03 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-639.rt56.554.el7]
+- [rt] kernel-rt-3.10.0-639.rt56.554.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Apr 03 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-638.rt56.553.el7]
+- [rt] kernel-rt-3.10.0-638.rt56.553.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri Mar 31 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-637.rt56.552.el7]
+- [rt] kernel-rt-3.10.0-637.rt56.552.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri Mar 31 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-636.rt56.551.el7]
+- [rt] kernel-rt-3.10.0-636.rt56.551.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Mar 29 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-635.rt56.550.el7]
+- [rt] kernel-rt-3.10.0-635.rt56.550.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Mar 29 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-634.rt56.549.el7]
+- [rt] kernel-rt-3.10.0-634.rt56.549.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Tue Mar 28 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-633.rt56.548.el7]
+- [rt] kernel-rt-3.10.0-633.rt56.548.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Tue Mar 28 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-632.rt56.547.el7]
+- [rt] kernel-rt-3.10.0-632.rt56.547.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Mar 27 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-631.rt56.546.el7]
+- [rt] kernel-rt-3.10.0-631.rt56.546.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Mar 27 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-630.rt56.545.el7]
+- [rt] kernel-rt-3.10.0-630.rt56.545.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Mar 27 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-629.rt56.544.el7]
+- [rt] kernel-rt-3.10.0-629.rt56.544.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Mar 27 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-628.rt56.543.el7]
+- [rt] kernel-rt-3.10.0-628.rt56.543.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Mar 27 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-627.rt56.542.el7]
+- [rt] kernel-rt-3.10.0-627.rt56.542.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Mar 23 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-626.rt56.541.el7]
+- [rt] kernel-rt-3.10.0-626.rt56.541.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Mar 23 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-625.rt56.540.el7]
+- [rt] kernel-rt-3.10.0-625.rt56.540.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Mar 23 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-624.rt56.539.el7]
+- [rt] kernel-rt-3.10.0-624.rt56.539.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Mar 22 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-623.rt56.538.el7]
+- [rt] kernel-rt-3.10.0-623.rt56.538.el7 ("Luis Claudio R. Goncalves") [1391779]
+- scsi, qla2xxx: RT uses simple workqueue in struct irq_affinity_notify ("Luis Claudio R. Goncalves")
+
+* Tue Mar 21 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-622.rt56.537.el7]
+- [rt] kernel-rt-3.10.0-622.rt56.537.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Tue Mar 21 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-621.rt56.536.el7]
+- [rt] kernel-rt-3.10.0-621.rt56.536.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Tue Mar 21 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-620.rt56.535.el7]
+- [rt] kernel-rt-3.10.0-620.rt56.535.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Tue Mar 21 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-619.rt56.534.el7]
+- [rt] kernel-rt-3.10.0-619.rt56.534.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Mar 20 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-618.rt56.533.el7]
+- [rt] kernel-rt-3.10.0-618.rt56.533.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Mar 20 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-618.rt56.532.el7]
+- [rt] kernel-rt-3.10.0-618.rt56.532.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Sat Mar 18 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-617.rt56.531.el7]
+- [rt] kernel-rt-3.10.0-617.rt56.531.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri Mar 17 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-616.rt56.530.el7]
+- [rt] kernel-rt-3.10.0-616.rt56.530.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri Mar 17 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-615.rt56.529.el7]
+- [rt] kernel-rt-3.10.0-615.rt56.529.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri Mar 17 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-614.rt56.528.el7]
+- [rt] kernel-rt-3.10.0-614.rt56.528.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri Mar 17 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-613.rt56.527.el7]
+- [rt] kernel-rt-3.10.0-613.rt56.527.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Mar 16 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-612.rt56.526.el7]
+- [rt] kernel-rt-3.10.0-612.rt56.526.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Mar 16 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-611.rt56.525.el7]
+- [rt] kernel-rt-3.10.0-611.rt56.525.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Mar 16 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-610.rt56.524.el7]
+- [rt] kernel-rt-3.10.0-610.rt56.524.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Mar 15 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-609.rt56.523.el7]
+- [rt] kernel-rt-3.10.0-609.rt56.523.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Mar 15 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-608.rt56.522.el7]
+- [rt] kernel-rt-3.10.0-608.rt56.522.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Mar 15 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-607.rt56.521.el7]
+- [rt] kernel-rt-3.10.0-607.rt56.521.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Mar 15 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-606.rt56.520.el7]
+- [rt] kernel-rt-3.10.0-606.rt56.520.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Tue Mar 14 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-605.rt56.519.el7]
+- [rt] kernel-rt-3.10.0-605.rt56.519.el7 ("Luis Claudio R. Goncalves") [1391779]
+- net: free the sbs in skbufhead (Sebastian Andrzej Siewior) [1430038]
+- hotplug: Use set_cpus_allowed_ptr() in sync_unplug_thread() (Mike Galbraith) [1432118]
+- snd/pcm: fix snd_pcm_stream_lock*() irqs_disabled() splats (Mike Galbraith) [1430023]
+- cpu hotplug: Document why PREEMPT_RT uses a spinlock (Steven Rostedt) [1431104]
+- slub: Disable SLUB_CPU_PARTIAL (Sebastian Andrzej Siewior) [1426661]
+
+* Tue Mar 14 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-605.rt56.518.el7]
+- [rt] kernel-rt-3.10.0-605.rt56.518.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Tue Mar 14 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-604.rt56.517.el7]
+- [rt] kernel-rt-3.10.0-604.rt56.517.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Tue Mar 14 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-603.rt56.516.el7]
+- [rt] kernel-rt-3.10.0-603.rt56.516.el7 ("Luis Claudio R. Goncalves") [1391779]
+- softirq: cosmetic fix for local_softirq_pending messages ("Luis Claudio R. Goncalves")
+- sched: Move p->nr_cpus_allowed check to select_task_rq() (Lauro Ramos Venancio) [1423432]
+- kernel: migrate_disable() do fastpath in atomic & irqs-off (Daniel Bristot de Oliveira) [1423432]
+- kernel: softirq: unlock with irqs on (Daniel Bristot de Oliveira) [1423432]
+- sched: fixup migrate disable (all tasks were bound to CPU0) (Daniel Bristot de Oliveira) [1423432]
+- percpu_ida: Use local locks (Sebastian Andrzej Siewior) [BZ1430926]
+- ftrace: Fix trace header alignment (Daniel Bristot de Oliveira) [1428943]
+- softirq: -rt update: Check preemption after reenabling interrupts (Daniel Bristot de Oliveira) [1428890]
+- net: add back the missing serialization in ip_send_unicast_reply() (Sebastian Andrzej Siewior) [1430353]
+- workqueue: use rcu_readlock() in put_pwq_unlocked() (Sebastian Andrzej Siewior) [1429977]
+- dump stack: don't disable preemption during trace (Sebastian Andrzej Siewior) [1427647]
+- x86: UV: raw_spinlock conversion (Mike Galbraith) [1427626]
+- x86/mce: use swait queue for mce wakeups (Steven Rostedt) [1427626]
+
+* Mon Mar 13 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-603.rt56.515.el7]
+- [rt] kernel-rt-3.10.0-603.rt56.515.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Mar 13 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-602.rt56.514.el7]
+- [rt] kernel-rt-3.10.0-602.rt56.514.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Mar 13 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-601.rt56.513.el7]
+- [rt] kernel-rt-3.10.0-601.rt56.513.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Sun Mar 12 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-600.rt56.512.el7]
+- [rt] kernel-rt-3.10.0-600.rt56.512.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri Mar 10 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-599.rt56.511.el7]
+- [rt] kernel-rt-3.10.0-599.rt56.511.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri Mar 10 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-598.rt56.510.el7]
+- [rt] kernel-rt-3.10.0-598.rt56.510.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri Mar 10 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-597.rt56.509.el7]
+- [rt] kernel-rt-3.10.0-597.rt56.509.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Mar 09 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-596.rt56.508.el7]
+- [rt] kernel-rt-3.10.0-596.rt56.508.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Mar 09 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-595.rt56.507.el7]
+- [rt] kernel-rt-3.10.0-595.rt56.507.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Mar 09 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-594.rt56.506.el7]
+- [rt] kernel-rt-3.10.0-594.rt56.506.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Mar 09 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-593.rt56.505.el7]
+- [rt] kernel-rt-3.10.0-593.rt56.505.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Mar 09 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-592.rt56.504.el7]
+- [rt] kernel-rt-3.10.0-592.rt56.504.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Mar 09 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-591.rt56.503.el7]
+- [rt] kernel-rt-3.10.0-591.rt56.503.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Mar 09 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-590.rt56.502.el7]
+- [rt] kernel-rt-3.10.0-590.rt56.502.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Mar 08 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-589.rt56.501.el7]
+- [rt] kernel-rt-3.10.0-589.rt56.501.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Mar 08 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-588.rt56.500.el7]
+- [rt] kernel-rt-3.10.0-588.rt56.500.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Mar 06 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-587.rt56.498.el7]
+- [rt] kernel-rt-3.10.0-587.rt56.498.el7 ("Luis Claudio R. Goncalves") [1391779]
+- swait: update simple waitqueues to upstream API (Clark Williams) [1345952]
+- swork: implement the simple work queue from upstream PREEMPT_RT (Clark Williams) [1421810]
+
+* Mon Mar 06 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-587.rt56.497.el7]
+- [rt] kernel-rt-3.10.0-587.rt56.497.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Mar 06 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-586.rt56.496.el7]
+- [rt] kernel-rt-3.10.0-586.rt56.496.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri Mar 03 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-585.rt56.495.el7]
+- [rt] kernel-rt-3.10.0-585.rt56.495.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri Mar 03 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-584.rt56.494.el7]
+- [rt] kernel-rt-3.10.0-584.rt56.494.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri Mar 03 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-583.rt56.493.el7]
+- [rt] kernel-rt-3.10.0-583.rt56.493.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Mar 02 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-582.rt56.492.el7]
+- [rt] kernel-rt-3.10.0-582.rt56.492.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Mar 02 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-581.rt56.491.el7]
+- [rt] kernel-rt-3.10.0-581.rt56.491.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Mar 02 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-580.rt56.490.el7]
+- [rt] kernel-rt-3.10.0-580.rt56.490.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Mar 01 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-579.rt56.489.el7]
+- [rt] kernel-rt-3.10.0-579.rt56.489.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Mar 01 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-578.rt56.488.el7]
+- [rt] kernel-rt-3.10.0-578.rt56.488.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Tue Feb 28 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-577.rt56.487.el7]
+- [rt] kernel-rt-3.10.0-577.rt56.487.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri Feb 24 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-576.rt56.486.el7]
+- [rt] kernel-rt-3.10.0-576.rt56.486.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri Feb 24 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-575.rt56.485.el7]
+- [rt] kernel-rt-3.10.0-575.rt56.485.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri Feb 24 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-574.rt56.484.el7]
+- [rt] kernel-rt-3.10.0-574.rt56.484.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri Feb 24 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-573.rt56.483.el7]
+- [rt] kernel-rt-3.10.0-573.rt56.483.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri Feb 24 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-572.rt56.482.el7]
+- [rt] kernel-rt-3.10.0-572.rt56.482.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Feb 23 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-571.rt56.481.el7]
+- [rt] kernel-rt-3.10.0-571.rt56.481.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Feb 23 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-570.rt56.480.el7]
+- [rt] kernel-rt-3.10.0-570.rt56.480.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Feb 23 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-569.rt56.479.el7]
+- [rt] kernel-rt-3.10.0-569.rt56.479.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Feb 23 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-568.rt56.478.el7]
+- [rt] kernel-rt-3.10.0-568.rt56.478.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Feb 16 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-567.rt56.477.el7]
+- [rt] kernel-rt-3.10.0-567.rt56.477.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Feb 15 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-566.rt56.476.el7]
+- [rt] kernel-rt-3.10.0-566.rt56.476.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Feb 15 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-565.rt56.475.el7]
+- [rt] kernel-rt-3.10.0-565.rt56.475.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Tue Feb 14 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-564.rt56.474.el7]
+- [rt] kernel-rt-3.10.0-564.rt56.474.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Feb 13 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-563.rt56.473.el7]
+- [rt] kernel-rt-3.10.0-563.rt56.473.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri Feb 10 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-562.rt56.472.el7]
+- [rt] kernel-rt-3.10.0-562.rt56.472.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Feb 09 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-561.rt56.471.el7]
+- [rt] kernel-rt-3.10.0-561.rt56.471.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Feb 08 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-560.rt56.470.el7]
+- [rt] kernel-rt-3.10.0-560.rt56.470.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Tue Feb 07 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-559.rt56.469.el7]
+- [rt] kernel-rt-3.10.0-559.rt56.469.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Tue Feb 07 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-558.rt56.468.el7]
+- [rt] kernel-rt-3.10.0-558.rt56.468.el7 ("Luis Claudio R. Goncalves") [1391779]
+- memcontrol: call drain_local_stock() with preemption disabled (Luiz Capitulino) [1403265]
+- memcontrol: revert "memcontrol: Prevent scheduling while atomic in cgroup code" (Luiz Capitulino) [1403265]
+
+* Mon Feb 06 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-558.rt56.467.el7]
+- [rt] kernel-rt-3.10.0-558.rt56.467.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Feb 06 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-557.rt56.466.el7]
+- [rt] kernel-rt-3.10.0-557.rt56.466.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Feb 06 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-556.rt56.465.el7]
+- [rt] kernel-rt-3.10.0-556.rt56.465.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri Feb 03 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-555.rt56.464.el7]
+- [rt] kernel-rt-3.10.0-555.rt56.464.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri Feb 03 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-554.rt56.463.el7]
+- [rt] kernel-rt-3.10.0-554.rt56.463.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Feb 02 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-553.rt56.462.el7]
+- [rt] kernel-rt-3.10.0-553.rt56.462.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Feb 01 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-552.rt56.461.el7]
+- [rt] kernel-rt-3.10.0-552.rt56.461.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Feb 01 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-551.rt56.460.el7]
+- [rt] kernel-rt-3.10.0-551.rt56.460.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Feb 01 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-550.rt56.459.el7]
+- [rt] kernel-rt-3.10.0-550.rt56.459.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Feb 01 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-549.rt56.458.el7]
+- [rt] kernel-rt-3.10.0-549.rt56.458.el7 ("Luis Claudio R. Goncalves") [1391779]
+- [rt] partial backport of lockless wake-queues changes from v4.8.15-rt10 ("Luis Claudio R. Goncalves")
+
+* Mon Jan 30 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-549.rt56.457.el7]
+- [rt] kernel-rt-3.10.0-549.rt56.457.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Jan 25 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-548.rt56.456.el7]
+- [rt] kernel-rt-3.10.0-548.rt56.456.el7 ("Luis Claudio R. Goncalves") [1391779]
+- kvm, rt: change async pagefault code locking for rt-preempt (Rik van Riel) [1416403]
+
+* Wed Jan 25 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-548.rt56.455.el7]
+- [rt] kernel-rt-3.10.0-548.rt56.455.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Jan 18 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-547.rt56.454.el7]
+- [rt] kernel-rt-3.10.0-547.rt56.454.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Tue Jan 17 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-546.rt56.453.el7]
+- [rt] kernel-rt-3.10.0-546.rt56.453.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Tue Jan 17 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-545.rt56.452.el7]
+- [rt] kernel-rt-3.10.0-545.rt56.452.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Tue Jan 17 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-544.rt56.451.el7]
+- [rt] kernel-rt-3.10.0-544.rt56.451.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Jan 16 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-543.rt56.450.el7]
+- [rt] kernel-rt-3.10.0-543.rt56.450.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Sat Jan 14 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-542.rt56.449.el7]
+- [rt] kernel-rt-3.10.0-542.rt56.449.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Jan 12 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-541.rt56.448.el7]
+- [rt] kernel-rt-3.10.0-541.rt56.448.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Tue Jan 10 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-540.rt56.447.el7]
+- [rt] kernel-rt-3.10.0-540.rt56.447.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Jan 09 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-539.rt56.446.el7]
+- [rt] kernel-rt-3.10.0-539.rt56.446.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Jan 09 2017 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-538.rt56.445.el7]
+- [rt] kernel-rt-3.10.0-538.rt56.445.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Thu Dec 22 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-537.rt56.444.el7]
+- [rt] kernel-rt-3.10.0-537.rt56.444.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Dec 21 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-536.rt56.443.el7]
+- [rt] kernel-rt-3.10.0-536.rt56.443.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Dec 21 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-535.rt56.442.el7]
+- [rt] kernel-rt-3.10.0-535.rt56.442.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Sat Dec 17 2016 Clark Williams <williams@redhat.com> [3.10.0-534.rt56.441.el7]
+- [rt] kernel-rt-3.10.0-534.rt56.441.el7 (Clark Williams) [1391779]
+
+* Thu Dec 15 2016 Clark Williams <williams@redhat.com> [3.10.0-533.rt56.440.el7]
+- [rt] kernel-rt-3.10.0-533.rt56.440.el7 (Clark Williams) [1391779]
+
+* Wed Dec 14 2016 Clark Williams <williams@redhat.com> [3.10.0-532.rt56.439.el7]
+- [rt] kernel-rt-3.10.0-532.rt56.439.el7 (Clark Williams) [1391779]
+
+* Fri Dec 09 2016 Clark Williams <williams@redhat.com> [3.10.0-531.rt56.438.el7]
+- [rt] kernel-rt-3.10.0-531.rt56.438.el7 (Clark Williams) [1391779]
+
+* Fri Dec 09 2016 Clark Williams <williams@redhat.com> [3.10.0-530.rt56.437.el7]
+- [rt] kernel-rt-3.10.0-530.rt56.437.el7 (Clark Williams) [1391779]
+
+* Wed Dec 07 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-529.rt56.436.el7]
+- net: always disable irqs in napi_schedule*() (Steven Rostedt) [1402121]
+
+* Tue Dec 06 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-529.rt56.435.el7]
+- [rt] kernel-rt-3.10.0-529.rt56.435.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Dec 05 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-528.rt56.434.el7]
+- [rt] kernel-rt-3.10.0-528.rt56.434.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Dec 05 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-527.rt56.433.el7]
+- [rt] kernel-rt-3.10.0-527.rt56.433.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Mon Dec 05 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-526.rt56.432.el7]
+- [rt] kernel-rt-3.10.0-526.rt56.432.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Fri Dec 02 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-525.rt56.431.el7]
+- [rt] kernel-rt-3.10.0-525.rt56.431.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Nov 30 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-524.rt56.430.el7]
+- [rt] kernel-rt-3.10.0-524.rt56.430.el7 ("Luis Claudio R. Goncalves") [1391779]
+- dm: Make rt aware (Thomas Gleixner) [1389215]
+
+* Wed Nov 23 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-524.rt56.429.el7]
+- [rt] kernel-rt-3.10.0-524.rt56.429.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Nov 23 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-523.rt56.428.el7]
+- [rt] kernel-rt-3.10.0-523.rt56.428.el7 ("Luis Claudio R. Goncalves") [1391779]
+
+* Wed Nov 16 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-522.rt56.427.el7]
+- [rt] kernel-rt-3.10.0-522.rt56.427.el7 ("Luis Claudio R. Goncalves") [1391779]
 - net: Make synchronize_rcu_expedited() conditional on !RT_FULL (Josh Cartwright) [1378172]
+
+* Mon Nov 14 2016 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-521.rt56.426.el7]
+- [rt] kernel-rt-3.10.0-521.rt56.426.el7 ("Luis Claudio R. Goncalves") [1391779]
+- fix file names on automatic configuration generation ("Luis Claudio R. Goncalves")
+
+* Mon Nov 07 2016 Clark Williams <williams@redhat.com> [3.10.0-520.rt56.425.el7]
+- [rt] kernel-rt-3.10.0-520.rt56.425.el7 (Clark Williams) [1391779]
+
+* Mon Nov 07 2016 Clark Williams <williams@redhat.com> [3.10.0-519.rt56.424.el7]
+- [rt] kernel-rt-3.10.0-519.rt56.424.el7 (Clark Williams) [1391779]
+
+* Mon Nov 07 2016 Clark Williams <williams@redhat.com> [3.10.0-518.rt56.423.el7]
+- [rt] kernel-rt-3.10.0-518.rt56.423.el7 (Clark Williams) [1391779]
+
+* Mon Nov 07 2016 Clark Williams <williams@redhat.com> [3.10.0-517.rt56.422.el7]
+- [rt] kernel-rt-3.10.0-517.rt56.422.el7 (Clark Williams) [1391779]
+
+* Mon Nov 07 2016 Clark Williams <williams@redhat.com> [3.10.0-516.rt56.421.el7]
+- [rt] kernel-rt-3.10.0-516.rt56.421.el7 (Clark Williams) [1391779]
 
 * Wed Oct 19 2016 Clark Williams <williams@redhat.com> [3.10.0-514.rt56.420.el7]
 - [rt] kernel-rt-3.10.0-514.rt56.420.el7 (Clark Williams) [1280494]
