@@ -9,10 +9,10 @@ Summary: The Linux Realtime kernel
 %endif
 
 # realtimeN
-%global rtbuild 617
+%global rtbuild 620
 
 # RHEL7 build number
-%global rhel_build 693
+%global rhel_build 693.2.1
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1450,6 +1450,19 @@ fi
 %endif
 
 %changelog
+* Mon Aug 14 2017 Clark Williams <williams@redhat.com> [3.10.0-693.2.1.rt56.620.el7]
+- [rt] kernel-rt-3.10.0-693.2.1.rt56.620.el7 (Clark Williams) [1473393]
+
+* Mon Aug 14 2017 Clark Williams <williams@redhat.com> [3.10.0-693.2.1.rt56.619.el7]
+- [rt] kernel-rt-3.10.0-693.2.1.rt56.619.el7 (Clark Williams) [1473393]
+
+* Thu Aug 03 2017 Clark Williams <williams@redhat.com> [3.10.0-693.1.1.rt56.618.el7]
+- [rt] kernel-rt-3.10.0-693.1.1.rt56.618.el7 (Clark Williams) [1391779]
+- [fs] dentry name snapshots (Miklos Szeredi) [1471131 1470403] {CVE-2017-7533}
+- [fs] fix the regression from "direct-io: Fix negative return from dio read beyond eof" (Eric Sandeen) [1475669 1473549]
+- [fs] direct-io: Fix negative return from dio read beyond eof (Eric Sandeen) [1475669 1473549]
+- Revert "[redhat] kernel.spec: make {dist} tag available" (Alexander Gordeev)
+
 * Thu Jul 06 2017 Clark Williams <williams@redhat.com> [3.10.0-693.rt56.617.el7]
 - [rt] kernel-rt-3.10.0-693.rt56.617.el7 (Clark Williams) [1391779]
 
