@@ -9,10 +9,10 @@ Summary: The Linux Realtime kernel
 %endif
 
 # realtimeN
-%global rtbuild 620
+%global rtbuild 623
 
 # RHEL7 build number
-%global rhel_build 693.2.1
+%global rhel_build 693.2.2
 
 # The preempt RT patch level
 %global rttag rt56
@@ -305,9 +305,6 @@ BuildRequires: java-devel
 BuildRequires: numactl-devel
 %endif
 %endif
-%if %{signmodules}
-BuildRequires: gnupg
-%endif
 
 %if %{fancy_debuginfo}
 # Fancy new debuginfo generation introduced in Fedora 8/RHEL 6.
@@ -322,20 +319,27 @@ Source0: %{name}-%{rpmversion}-%{pkg_release_simple}.tar.xz
 
 Source10: sign-modules
 %define modsign_cmd %{SOURCE10}
-Source11: genkey
-Source12: perf
-Source13: perf-archive
-Source14: find-provides
-Source15: merge.pl
-Source17: sanity_check.py
-Source19: extrakeys.pub
+Source11: x509.genkey
+Source12: extra_certificates
+%if %{?released_kernel}
+Source13: securebootca.cer
+Source14: secureboot.cer
+%define pesign_name redhatsecureboot301
+%else
+Source13: redhatsecurebootca2.cer
+Source14: redhatsecureboot003.cer
+%define pesign_name redhatsecureboot003
+%endif
+Source15: rheldup3.x509
+Source16: rhelkpatch1.x509
 
-Source31: x509.genkey
-Source32: extra_certificates
-Source33: centos.cer 
-Source34: secureboot.cer
-Source35: centos-ldup.x509
-Source36: centos-kpatch.x509
+Source22: perf
+Source23: perf-archive
+Source24: find-provides
+Source25: merge.pl
+Source27: sanity_check.py
+Source29: extrakeys.pub
+
 
 ### Configuration files
 Source50: kernel-%{version}-x86_64-rt.config
@@ -352,9 +356,6 @@ Source52: kernel-%{version}-x86_64-rt-debug.config
 # Commit 32b3809 was reverted and the new solution will be applying
 # those changes at the %build section of the specfile.
 Patch001: avoid-debuginfo-hash-collision-scripts.patch
-Patch1000: debrand-single-cpu.patch
-Patch1001: debrand-rh_taint.patch
-Patch1002: debrand-rh-i686-cpu.patch
 
 # Empty final patch file to facilitate testing of kernel patches
 Patch999999: linux-kernel-test.patch
@@ -528,39 +529,6 @@ Group: System Environment/Kernel\
 %kernel_devel_package
 %kernel_debuginfo_package
 
-%if %{signmodules}
-cp %{SOURCE19} .
-cat <<EOF
-###
-### Now generating a PGP key pair to be used for signing modules.
-###
-### If this takes a long time, you might wish to run rngd in the background to
-### keep the supply of entropy topped up.  It needs to be run as root, and
-### should use a hardware random number generator if one is available, eg:
-###
-###     rngd -r /dev/hwrandom
-###
-### If one isn't available, the pseudo-random number generator can be used:
-###
-###     rngd -r /dev/urandom
-###
-EOF
-gpg --homedir . --batch --gen-key %{SOURCE31}
-cat <<EOF
-###
-### Key pair generated.
-###
-EOF
-# if there're external keys to be included
-if [ -s %{SOURCE19} ]; then
-	gpg --homedir . --no-default-keyring --keyring kernel.pub --import %{SOURCE19}
-fi
-gpg --homedir . --export --keyring ./kernel.pub CentOS > extract.pub
-gcc -o scripts/bin2c scripts/bin2c.c
-mkdir crypto/signature
-scripts/bin2c ksign_def_public_key __initdata <extract.pub >crypto/signature/key.h
-%endif
-
 # create the production kvm module package
 %kernel_kvm_package
 %kernel_kvm_debuginfo_package
@@ -674,9 +642,6 @@ cp -rl vanilla-%{kversion} linux-%{kversion}.%{_target_cpu}
 cd linux-%{kversion}.%{_target_cpu}
 
 ## Apply Patches here
-ApplyPatch debrand-single-cpu.patch
-ApplyPatch debrand-rh_taint.patch
-ApplyPatch debrand-rh-i686-cpu.patch
 ApplyPatch linux-kernel-test.patch
 
 # move off upstream version mechanism
@@ -777,12 +742,12 @@ BuildKernel() {
     # make sure EXTRAVERSION says what we want it to say
     perl -p -i -e "s/^EXTRAVERSION.*/EXTRAVERSION = -%{release}.%{_target_cpu}${Flavour:+.${Flavour}}/" Makefile
 
-    # if pre-rc1 devel kernel, must fix up SUBLEVEL for our versioning scheme
-    %if !0%{?rcrev}
-    %if 0%{?gitrev}
-    perl -p -i -e 's/^SUBLEVEL.*/SUBLEVEL = %{upstream_sublevel}/' Makefile
-    %endif
-    %endif
+    make %{?cross_opts} -s mrproper
+
+    cp %{SOURCE11} .    # x509.genkey
+    cp %{SOURCE12} .    # extra_certificates
+    cp %{SOURCE15} .    # rheldup3.x509
+    cp %{SOURCE16} .    # rhelkpatch1.x509
 
     # and now to start the build process
 
@@ -834,7 +799,7 @@ BuildKernel() {
     fi
 # EFI SecureBoot signing, x86_64-only
 %ifarch x86_64
-    %pesign -s -i $KernelImage -o $KernelImage.signed -a %{SOURCE33} -c %{SOURCE33}
+    %pesign -s -i $KernelImage -o $KernelImage.signed -a %{SOURCE13} -c %{SOURCE14} -n %{pesign_name}
     mv $KernelImage.signed $KernelImage
 %endif
     $CopyKernel $KernelImage $RPM_BUILD_ROOT/%{image_install_path}/$InstallName-$KernelVer
@@ -988,7 +953,7 @@ BuildKernel() {
     # Move the devel headers out of the root file system
     mkdir -p $RPM_BUILD_ROOT/usr/src/kernels
     mv $RPM_BUILD_ROOT/lib/modules/$KernelVer/build $RPM_BUILD_ROOT/$DevelDir
-    ln -sf ../../../..$DevelDir $RPM_BUILD_ROOT/lib/modules/$KernelVer/build
+    ln -sf $DevelDir $RPM_BUILD_ROOT/lib/modules/$KernelVer/build
     # copy Module.symvers
     cp Module.symvers $RPM_BUILD_ROOT/$DevelDir
 
@@ -1201,6 +1166,13 @@ mkdir -p $RPM_BUILD_ROOT%{_datadir}/doc/kernel-rt-%{rpmversion}-%{pkg_release}/f
 cp firmware/WHENCE $RPM_BUILD_ROOT%{_datadir}/doc/kernel-rt-%{rpmversion}-%{pkg_release}/firmware
 %endif
 
+%if %{builddoc}
+# Red Hat UEFI Secure Boot CA cert, which can be used to authenticate the kernel
+mkdir -p $RPM_BUILD_ROOT%{_datadir}/doc/kernel-rt-keys/%{rpmversion}-%{pkg_release}
+install -m 0644 %{SOURCE13} $RPM_BUILD_ROOT%{_datadir}/doc/kernel-rt-keys/%{rpmversion}-%{pkg_release}/kernel-signing-ca.cer
+%endif
+
+
 ###
 ### clean
 ###
@@ -1352,6 +1324,9 @@ fi
 %dir %{_datadir}/doc/kernel-rt-doc-%{rpmversion}/Documentation
 %dir %{_datadir}/doc/kernel-rt-doc-%{rpmversion}
 %{_datadir}/man/man9rt/*
+%{_datadir}/doc/kernel-rt-keys/%{rpmversion}-%{pkg_release}/kernel-signing-ca.cer
+%dir %{_datadir}/doc/kernel-rt-keys/%{rpmversion}-%{pkg_release}
+%dir %{_datadir}/doc/kernel-rt-keys
 %endif
 
 %if %{buildrt}
@@ -1456,8 +1431,15 @@ fi
 %endif
 
 %changelog
-* Wed Sep 13 2017 Johnny Hughes <johnny@centos.org> [3.10.0-693.2.1.rt56.620.el7]
-- Manual CentOS Debranding
+* Mon Sep 11 2017 Clark Williams <williams@redhat.com> [3.10.0-693.2.2.rt56.623.el7]
+- [rt] Update source tree to match RHEL 7.4 tree [1473393 1462329]
+
+* Wed Sep 06 2017 Clark Williams <williams@redhat.com> [3.10.0-693.2.1.rt56.622.el7]
+- [rt] Update source tree to match RHEL 7.4 tree [1473393 1462329]
+- [rt] vdso, vclock-gettime: update avoid-debuginfo-hash-collision-scripts.patch ("Luis Claudio R. Goncalves")
+
+* Mon Aug 21 2017 Clark Williams <williams@redhat.com> [3.10.0-693.2.1.rt56.621.el7]
+- [rt] Update RT sources from rhel-7.4-z [1473393 1462329]
 
 * Mon Aug 14 2017 Clark Williams <williams@redhat.com> [3.10.0-693.2.1.rt56.620.el7]
 - [rt] kernel-rt-3.10.0-693.2.1.rt56.620.el7 (Clark Williams) [1473393]

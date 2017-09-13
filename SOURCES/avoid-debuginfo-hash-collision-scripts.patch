@@ -39,7 +39,7 @@ index 10596e431f0e..26e6cf48ff0e 100644
 @@ -4,6 +4,9 @@
  #
  OBJECT_FILES_NON_STANDARD	:= y
- 
+
 +KBUILD_CFLAGS += -DDBGNFO=\"$(KERNELRELEASE)\"
 +KBUILD_AFLAGS += -DDBGNFO=\"$(KERNELRELEASE)\"
 +
@@ -51,9 +51,9 @@ index fe52205d9263..92be9cdbae49 100644
 --- a/arch/x86/vdso/vclock_gettime.c
 +++ b/arch/x86/vdso/vclock_gettime.c
 @@ -27,6 +27,8 @@
- 
+
  #define gtod (&VVAR(vsyscall_gtod_data))
- 
+
 +const char * dbgnfo = DBGNFO;
 +
  notrace static cycle_t vread_tsc(void)
@@ -66,7 +66,7 @@ index 0faad646f5fd..f57656b9e60b 100644
 @@ -76,6 +76,8 @@ __setup_param("vdso=", vdso32_setup, vdso_setup, 0);
  EXPORT_SYMBOL_GPL(vdso_enabled);
  #endif
- 
+
 +const char * dbgnfo = DBGNFO;
 +
  static __init void reloc_symtab(Elf32_Ehdr *ehdr,
@@ -82,7 +82,7 @@ index c83f25734696..6e25bcc8a40f 100644
  	.long LINUX_VERSION_CODE
 +	.string DBGNFO
  ELFNOTE_END
- 
+
  #ifdef CONFIG_XEN
 diff --git a/scripts/Makefile b/scripts/Makefile
 index 62e6cc222fb0..befe20a87dd8 100644
@@ -91,10 +91,10 @@ index 62e6cc222fb0..befe20a87dd8 100644
 @@ -8,7 +8,7 @@
  # conmakehash:	 Create arrays for initializing the kernel console tables
  # docproc:       Used in Documentation/DocBook
- 
+
 -HOST_EXTRACFLAGS += -I$(srctree)/tools/include
 +HOST_EXTRACFLAGS += -I$(srctree)/tools/include -DDBGNFO=\"$(KERNELRELEASE)\"
- 
+
  hostprogs-$(CONFIG_KALLSYMS)     += kallsyms
  hostprogs-$(CONFIG_LOGO)         += pnmtologo
 diff --git a/scripts/Makefile.build b/scripts/Makefile.build
@@ -117,7 +117,7 @@ index ec2ed45e20f6..58c8f6a21307 100644
 @@ -20,6 +20,8 @@
  #include <sys/stat.h>
  #include <linux/asn1_ber_bytecode.h>
- 
+
 +const char * dbgnfo = DBGNFO;
 +
  enum token_type {
@@ -130,7 +130,7 @@ index ec10d9345bc2..c3092e084a39 100644
 @@ -8,6 +8,7 @@
  # ---------------------------------------------------------------------------
  # fixdep: 	 Used to generate dependency information during build process
- 
+
 +HOST_EXTRACFLAGS += -DDBGNFO=\"$(KERNELRELEASE)\"
  hostprogs-y	:= fixdep
  hostprogs-$(CONFIG_BUILD_BIN2C)     += bin2c
@@ -140,9 +140,9 @@ index af187e695345..24ee6e493fcf 100644
 --- a/scripts/basic/bin2c.c
 +++ b/scripts/basic/bin2c.c
 @@ -9,6 +9,8 @@
- 
+
  #include <stdio.h>
- 
+
 +const char * dbgnfo = DBGNFO;
 +
  int main(int argc, char *argv[])
@@ -155,7 +155,7 @@ index 078fe1d64e7d..d8a993d5b22f 100644
 @@ -120,6 +120,8 @@
  #define INT_NFIG ntohl(0x4e464947)
  #define INT_FIG_ ntohl(0x4649475f)
- 
+
 +const char * dbgnfo = DBGNFO;
 +
  char *target;
@@ -166,32 +166,32 @@ index aca33b98bf63..fe64439746c7 100644
 --- a/scripts/genksyms/Makefile
 +++ b/scripts/genksyms/Makefile
 @@ -1,4 +1,5 @@
- 
+
 +HOST_EXTRACFLAGS += -DDBGNFO=\"$(KERNELRELEASE)\"
  hostprogs-y	:= genksyms
  always		:= $(hostprogs-y)
- 
+
 diff --git a/scripts/genksyms/genksyms.c b/scripts/genksyms/genksyms.c
 index 88632df4381b..a89629b8acd7 100644
 --- a/scripts/genksyms/genksyms.c
 +++ b/scripts/genksyms/genksyms.c
 @@ -36,6 +36,8 @@
- 
+
  #define HASH_BUCKETS  4096
- 
+
 +const char * dbgnfo = DBGNFO;
 +
  static struct symbol *symtab[HASH_BUCKETS];
  static FILE *debugfile;
- 
+
 diff --git a/scripts/kallsyms.c b/scripts/kallsyms.c
 index 9a11f9f799f4..1d544535f8de 100644
 --- a/scripts/kallsyms.c
 +++ b/scripts/kallsyms.c
 @@ -29,6 +29,8 @@
- 
+
  #define KSYM_NAME_LEN		128
- 
+
 +const char * dbgnfo = DBGNFO;
 +
  struct sym_entry {
@@ -204,21 +204,21 @@ index 844bc9da08da..65a1b02c4d9c 100644
 @@ -2,6 +2,9 @@
  # Kernel configuration targets
  # These targets are used from top-level makefile
- 
+
 +HOST_EXTRACFLAGS += -DDBGNFO=\"$(KernelVer)\"
 +KBUILD_CFLAGS += -DDBGNFO=\"$(KernelVer)\"
 +
  PHONY += oldconfig xconfig gconfig menuconfig config silentoldconfig update-po-config \
  	localmodconfig localyesconfig
- 
+
 diff --git a/scripts/kconfig/conf.c b/scripts/kconfig/conf.c
 index bde5b95c8c19..f8328c349294 100644
 --- a/scripts/kconfig/conf.c
 +++ b/scripts/kconfig/conf.c
 @@ -17,6 +17,8 @@
- 
+
  #include "lkc.h"
- 
+
 +const char * dbgnfo = DBGNFO;
 +
  static void conf(struct menu *menu);
@@ -230,11 +230,11 @@ index d36fbfc859bd..7034c0800401 100644
 +++ b/scripts/mod/Makefile
 @@ -1,5 +1,6 @@
  OBJECT_FILES_NON_STANDARD := y
- 
+
 +HOST_EXTRACFLAGS += -DDBGNFO=\"$(KERNELRELEASE)\"
  hostprogs-y	:= modpost mk_elfconfig
  always		:= $(hostprogs-y) empty.o
- 
+
 diff --git a/scripts/mod/mk_elfconfig.c b/scripts/mod/mk_elfconfig.c
 index 639bca7ba559..9babae46c4f2 100644
 --- a/scripts/mod/mk_elfconfig.c
@@ -242,7 +242,7 @@ index 639bca7ba559..9babae46c4f2 100644
 @@ -3,6 +3,8 @@
  #include <string.h>
  #include <elf.h>
- 
+
 +const char * dbgnfo = DBGNFO;
 +
  int
@@ -255,7 +255,7 @@ index 2b64dcd22b32..bc0991ccf07e 100644
 @@ -23,6 +23,8 @@
  #include "../../include/generated/uapi/linux/version.h"
  #include "../../include/linux/export.h"
- 
+
 +const char * dbgnfo = DBGNFO;
 +
  /* Are we using CONFIG_MODVERSIONS? */
@@ -268,7 +268,7 @@ index 9c22317778eb..52bfb472c90e 100644
 @@ -40,6 +40,8 @@
  #define R_METAG_NONE                     3
  #endif
- 
+
 +const char * dbgnfo = DBGNFO;
 +
  static int fd_map;	/* File descriptor for file being modified. */
@@ -282,7 +282,7 @@ index 417b165008ee..4ca9250ea655 100644
  hostprogs-y	:= genheaders
 -HOST_EXTRACFLAGS += -Isecurity/selinux/include
 +HOST_EXTRACFLAGS += -Isecurity/selinux/include -DDBGNFO=\"$(KERNELRELEASE)\"
- 
+
  always		:= $(hostprogs-y)
  clean-files	:= $(hostprogs-y)
 diff --git a/scripts/selinux/genheaders/genheaders.c b/scripts/selinux/genheaders/genheaders.c
@@ -290,12 +290,12 @@ index 539855ff31f9..c107add8fe33 100644
 --- a/scripts/selinux/genheaders/genheaders.c
 +++ b/scripts/selinux/genheaders/genheaders.c
 @@ -15,6 +15,7 @@ struct security_class_mapping {
- 
+
  #define max(x, y) (((int)(x) > (int)(y)) ? x : y)
- 
+
 +const char * dbgnfo = DBGNFO;
  const char *progname;
- 
+
  static void usage(void)
 diff --git a/scripts/selinux/mdp/Makefile b/scripts/selinux/mdp/Makefile
 index eb365b333441..96052f20cda6 100644
@@ -305,7 +305,7 @@ index eb365b333441..96052f20cda6 100644
  hostprogs-y	:= mdp
 -HOST_EXTRACFLAGS += -Isecurity/selinux/include
 +HOST_EXTRACFLAGS += -Isecurity/selinux/include -DDBGNFO=\"$(KERNELRELEASE)\"
- 
+
  always		:= $(hostprogs-y)
  clean-files	:= $(hostprogs-y) policy.* file_contexts
 diff --git a/scripts/selinux/mdp/mdp.c b/scripts/selinux/mdp/mdp.c
@@ -315,7 +315,7 @@ index 62b34ce1f50d..8a50fc60989c 100644
 @@ -29,6 +29,8 @@
  #include <unistd.h>
  #include <string.h>
- 
+
 +const char * dbgnfo = DBGNFO;
 +
  static void usage(char *name)
@@ -328,7 +328,7 @@ index 1f10e89d15b4..2aff6ba8e5e8 100644
 @@ -31,6 +31,8 @@
  #include <tools/be_byteshift.h>
  #include <tools/le_byteshift.h>
- 
+
 +const char * dbgnfo = DBGNFO;
 +
  static int fd_map;	/* File descriptor for file being modified. */
@@ -341,12 +341,11 @@ index 7493c0ee51cc..8fd20debd864 100644
 @@ -56,6 +56,8 @@
  #include <string.h>
  #include <unistd.h>
- 
+
 +const char * dbgnfo = DBGNFO;
 +
  const char copyright[] =
      "@(#) $Version: unifdef-2.5 $\n"
      "@(#) $Author: Tony Finch (dot@dotat.at) $\n"
--- 
+--
 2.7.4
-
