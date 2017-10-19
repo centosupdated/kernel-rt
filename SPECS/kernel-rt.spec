@@ -9,10 +9,10 @@ Summary: The Linux Realtime kernel
 %endif
 
 # realtimeN
-%global rtbuild 623
+%global rtbuild 626
 
 # RHEL7 build number
-%global rhel_build 693.2.2
+%global rhel_build 693.5.2
 
 # The preempt RT patch level
 %global rttag rt56
@@ -322,16 +322,16 @@ Source10: sign-modules
 Source11: x509.genkey
 Source12: extra_certificates
 %if %{?released_kernel}
-Source13: centos.cer
+Source13: securebootca.cer
 Source14: secureboot.cer
 %define pesign_name redhatsecureboot301
 %else
-Source13: centos.cer 
-Source14: secureboot.cer
+Source13: redhatsecurebootca2.cer
+Source14: redhatsecureboot003.cer
 %define pesign_name redhatsecureboot003
 %endif
-Source15: centos-ldup.x509
-Source16: centos-kpatch.x509
+Source15: rheldup3.x509
+Source16: rhelkpatch1.x509
 
 Source22: perf
 Source23: perf-archive
@@ -356,9 +356,6 @@ Source52: kernel-%{version}-x86_64-rt-debug.config
 # Commit 32b3809 was reverted and the new solution will be applying
 # those changes at the %build section of the specfile.
 Patch001: avoid-debuginfo-hash-collision-scripts.patch
-Patch1000: debrand-single-cpu.patch
-Patch1001: debrand-rh_taint.patch
-Patch1002: debrand-rh-i686-cpu.patch
 
 # Empty final patch file to facilitate testing of kernel patches
 Patch999999: linux-kernel-test.patch
@@ -645,9 +642,6 @@ cp -rl vanilla-%{kversion} linux-%{kversion}.%{_target_cpu}
 cd linux-%{kversion}.%{_target_cpu}
 
 ## Apply Patches here
-ApplyPatch debrand-single-cpu.patch
-ApplyPatch debrand-rh_taint.patch
-ApplyPatch debrand-rh-i686-cpu.patch
 ApplyPatch linux-kernel-test.patch
 
 # move off upstream version mechanism
@@ -805,7 +799,7 @@ BuildKernel() {
     fi
 # EFI SecureBoot signing, x86_64-only
 %ifarch x86_64
-    %pesign -s -i $KernelImage -o $KernelImage.signed -a %{SOURCE13} -c %{SOURCE13}
+    %pesign -s -i $KernelImage -o $KernelImage.signed -a %{SOURCE13} -c %{SOURCE14} -n %{pesign_name}
     mv $KernelImage.signed $KernelImage
 %endif
     $CopyKernel $KernelImage $RPM_BUILD_ROOT/%{image_install_path}/$InstallName-$KernelVer
@@ -1437,8 +1431,15 @@ fi
 %endif
 
 %changelog
-* Wed Sep 13 2017 Johnny Hughes <johnny@centos.org> [3.10.0-693.2.2.rt56.623.el7]
-- Manual CentOS Debranding
+* Fri Oct 13 2017 Clark Williams <williams@redhat.com> [3.10.0-693.5.2.rt56.626.el7]
+- [rt] Update source tree to match RHEL 7.4 tree [1489084 1462329]
+
+* Mon Sep 18 2017 Clark Williams <williams@redhat.com> [3.10.0-693.5.1.rt56.625.el7]
+- [rt] Update source tree to match RHEL 7.4 tree [1489084 1462329]
+
+* Mon Sep 11 2017 Clark Williams <williams@redhat.com> [3.10.0-693.4.1.rt56.624.el7]
+- [rt] Update source tree to match RHEL 7.4 tree [1489084 1462329]
+- [rt] update z-stream bugzilla number (Clark Williams)
 
 * Mon Sep 11 2017 Clark Williams <williams@redhat.com> [3.10.0-693.2.2.rt56.623.el7]
 - [rt] Update source tree to match RHEL 7.4 tree [1473393 1462329]
