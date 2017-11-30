@@ -9,10 +9,10 @@ Summary: The Linux Realtime kernel
 %endif
 
 # realtimeN
-%global rtbuild 626
+%global rtbuild 632
 
 # RHEL7 build number
-%global rhel_build 693.5.2
+%global rhel_build 693.11.1
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1431,6 +1431,29 @@ fi
 %endif
 
 %changelog
+* Thu Nov 09 2017 Clark Williams <williams@redhat.com> [3.10.0-693.11.1.rt56.632.el7]
+- [rt] Update source tree to match RHEL 7.4 tree [1489084 1462329]
+- rt: fix timer softirq merge (Clark Williams)
+
+* Thu Nov 09 2017 Clark Williams <williams@redhat.com> [3.10.0-693.11.1.rt56.631.el7]
+- [rt] Update source tree to match RHEL 7.4 tree [1489084 1462329]
+
+* Wed Nov 08 2017 Clark Williams <williams@redhat.com> [3.10.0-693.11.1.rt56.630.el7]
+- [rt] Update source tree to match RHEL 7.4 tree [1489084 1462329]
+- Revert "timers: do not raise softirq unconditionally" ("Steven Rostedt (Red Hat)")
+
+* Fri Oct 27 2017 Clark Williams <williams@redhat.com> [3.10.0-693.11.1.rt56.629.el7]
+- [rt] Update source tree to match RHEL 7.4 tree [1489084 1462329]
+- IB/hfi1: Handle packets in the theaded handler only (Arnaldo Carvalho de Melo)
+- IB/hfi1: Use preempt_{dis,en}able_nort() (Arnaldo Carvalho de Melo)
+
+* Thu Oct 26 2017 Clark Williams <williams@redhat.com> [3.10.0-693.10.1.rt56.628.el7]
+- [rt] Update source tree to match RHEL 7.4 tree [1489084 1462329]
+
+* Mon Oct 23 2017 Clark Williams <williams@redhat.com> [3.10.0-693.5.2.rt56.627.el7]
+- [rt] Update source tree to match RHEL 7.4 tree [1489084 1462329]
+- sched/rt: RT_RUNTIME_GREED sched feature (Daniel Bristot de Oliveira)
+
 * Fri Oct 13 2017 Clark Williams <williams@redhat.com> [3.10.0-693.5.2.rt56.626.el7]
 - [rt] Update source tree to match RHEL 7.4 tree [1489084 1462329]
 
