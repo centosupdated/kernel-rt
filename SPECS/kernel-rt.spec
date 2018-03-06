@@ -3,16 +3,14 @@
 
 Summary: The Linux Realtime kernel
 
-# catch building on Fedora
-%if "%{?dist}" == "" || "0%{?fedora}" != "0"
+# force the distro to RHEL7
 %global dist .el7
-%endif
 
 # realtimeN
-%global rtbuild 636
+%global rtbuild 639
 
 # RHEL7 build number
-%global rhel_build 693.17.1
+%global rhel_build 693.21.1
 
 # The preempt RT patch level
 %global rttag rt56
@@ -286,11 +284,12 @@ BuildRequires: module-init-tools, patch >= 2.5.4, bash >= 2.03, sh-utils, tar
 BuildRequires: xz, findutils, gzip, m4, perl, make >= 3.78, diffutils, gawk
 BuildRequires: gcc >= 3.4.2, binutils >= 2.25, redhat-rpm-config >= 9.1.0-55
 BuildRequires: hostname, net-tools, patchutils, bc
+%if %{builddoc}
 BuildRequires: xmlto, asciidoc
+%endif
 BuildRequires: openssl
 BuildRequires: hmaccalc
 BuildRequires: elfutils-libelf-devel
-BuildRequires: python-devel, newt-devel, perl(ExtUtils::Embed)
 %ifarch x86_64
 BuildRequires: pesign >= 0.109-4
 %endif
@@ -299,6 +298,7 @@ BuildRequires: sparse >= 0.4.1
 %endif
 %if %{buildrt}
 %if %{buildperf}
+BuildRequires: python-devel, newt-devel, perl(ExtUtils::Embed)
 BuildRequires: elfutils-devel zlib-devel binutils-devel bison
 BuildRequires: audit-libs-devel
 BuildRequires: java-devel
@@ -1265,10 +1265,13 @@ depmod %{KVERREL}%{?1:.%{1}} || exit $?\
 depmod %{KVERREL}%{?1:.%{1}} || exit $?\
 %{nil}
 
+%if %{with rt}
+# kernel-rt %post script
 %kernel_variant_preun
 %kernel_variant_post
 %kernel_kvm_variant_post
 %kernel_kvm_variant_postun
+%endif
 
 %if %{with debug}
 # kernel-rt-debug %post script
@@ -1409,14 +1412,18 @@ fi
 /lib/modules/%{KVERREL}%{?2:.%{2}}/modules.kvm\
 /lib/modules/%{KVERREL}%{?2:.%{2}}/kernel/arch/x86/kvm\
 /lib/modules/%{KVERREL}%{?2:.%{2}}/kernel/drivers/gpu/drm/i915/gvt\
+%if %{builddebuginfo}\
 %{expand:%%files %{?2:%{2}-}kvm-debuginfo}\
 %dir %{debuginfodir}/lib/modules/%{KVERREL}%{?2:.%{2}}/kernel/arch/x86/kvm\
 %{debuginfodir}/lib/modules/%{KVERREL}%{?2:.%{2}}/kernel/arch/x86/kvm\
 %{debuginfodir}/lib/modules/%{KVERREL}%{?2:.%{2}}/kernel/drivers/gpu/drm/i915/gvt\
 %endif\
+%endif\
 %{nil}
 
+%if %{buildrt}
 %kernel_variant_files %{buildrt}
+%endif
 
 %if %{builddebug}
 %kernel_variant_files %{builddebug} debug
@@ -1431,6 +1438,15 @@ fi
 %endif
 
 %changelog
+* Fri Feb 23 2018 Clark Williams <williams@redhat.com> [3.10.0-693.21.1.rt56.639.el7]
+- [rt] Update source tree to match RHEL 7.4 tree [1537671 1462329]
+
+* Fri Feb 02 2018 Clark Williams <williams@redhat.com> [3.10.0-693.19.1.rt56.638.el7]
+- [rt] Update source tree to match RHEL 7.4 tree [1537671 1462329]
+
+* Fri Feb 02 2018 Clark Williams <williams@redhat.com> [3.10.0-693.19.1.rt56.637.el7]
+- [rt] Update source tree to match RHEL 7.4 tree [1537671 1462329]
+
 * Tue Jan 16 2018 Clark Williams <williams@redhat.com> [3.10.0-693.17.1.rt56.636.el7]
 - [rt] Update source tree to match RHEL 7.4 tree [1519506 1462329]
 
