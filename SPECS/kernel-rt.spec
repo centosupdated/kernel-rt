@@ -7,10 +7,10 @@ Summary: The Linux Realtime kernel
 %global dist .el7
 
 # realtimeN
-%global rtbuild 808
+%global rtbuild 809
 
 # RHEL7 build number
-%global rhel_build 862.3.2
+%global rhel_build 862.3.3
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1411,6 +1411,10 @@ fi
 %endif
 
 %changelog
+* Wed Jun 13 2018 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-862.3.3.rt56.809.el7]
+- [rt] Update source tree to match RHEL 7.5 tree [1549768 1462329]
+- [x86] always enable eager FPU by default on non-AMD processors (Paolo Bonzini) [1589051 1589048] {CVE-2018-3665}
+
 * Thu May 17 2018 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-862.3.2.rt56.808.el7]
 - [rt] Update source tree to match RHEL 7.5 tree [1549768 1462329]
 - [x86] spec_ctrl: Fix late microcode problem with AMD (Waiman Long) [1566904 1566905] {CVE-2018-3639}
