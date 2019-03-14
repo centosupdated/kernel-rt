@@ -214,7 +214,7 @@ Summary: The Linux Realtime kernel
 # problems with the newer kernel or lack certain things that make
 # integration in the distro harder than needed.
 #
-%define package_conflicts initscripts < 7.23, udev < 063-6, iptables < 1.3.2-1, ipw2200-firmware < 2.4, iwl4965-firmware < 228.57.2, selinux-policy-targeted < 1.25.3-14, squashfs-tools < 4.0, wireless-tools < 29-3, xfsprogs < 4.3.0, kmod < 20-9, kexec-tools < 2.0.14-3
+%define package_conflicts initscripts < 7.23, udev < 063-6, iptables < 1.3.2-1, ipw2200-firmware < 2.4, iwl4965-firmware < 228.57.2, selinux-policy-targeted < 1.25.3-14, squashfs-tools < 4.0, wireless-tools < 29-3, xfsprogs < 4.3.0, kmod < 20-9, kexec-tools < 2.0.14-3, shim-x64 < 12-2
 
 # We moved the drm include files into kernel-headers, make sure there's
 # a recent enough libdrm-devel on the system that doesn't have those.
@@ -322,16 +322,16 @@ Source10: sign-modules
 Source11: x509.genkey
 Source12: extra_certificates
 %if %{?released_kernel}
-Source13: securebootca.cer
-Source14: secureboot.cer
-%define pesign_name redhatsecureboot301
+Source13: centos-ca-secureboot.der 
+Source14: centossecureboot001.crt
+%define pesign_name centossecureboot001
 %else
-Source13: redhatsecurebootca2.cer
-Source14: redhatsecureboot003.cer
-%define pesign_name redhatsecureboot003
+Source13: centos-ca-secureboot.der 
+Source14: centossecureboot001.crt
+%define pesign_name centossecureboot001
 %endif
-Source15: rheldup3.x509
-Source16: rhelkpatch1.x509
+Source15: centos-ldup.x509
+Source16: centos-kpatch.x509
 
 Source22: perf
 Source23: perf-archive
@@ -353,6 +353,9 @@ Source1000: modprobe-dccp-blacklist.conf
 
 # Empty final patch file to facilitate testing of kernel patches
 Patch999999: linux-kernel-test.patch
+Patch1000: debrand-single-cpu.patch
+Patch1001: debrand-rh_taint.patch
+Patch1002: debrand-rh-i686-cpu.patch
 
 BuildRoot: %{_tmppath}/kernel-%{KVERREL}-root
 
@@ -608,6 +611,9 @@ cp -rl vanilla-%{kversion} linux-%{kversion}.%{_target_cpu}
 cd linux-%{kversion}.%{_target_cpu}
 
 ## Apply Patches here
+ApplyPatch debrand-single-cpu.patch
+ApplyPatch debrand-rh_taint.patch
+ApplyPatch debrand-rh-i686-cpu.patch
 ApplyPatch linux-kernel-test.patch
 
 # move off upstream version mechanism
@@ -1423,6 +1429,9 @@ fi
 %endif
 
 %changelog
+* Thu Mar 14 2019 Johnny Hughes <johnny@centos.org>
+- Manual CentOS Debranding
+
 * Thu Feb 07 2019 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-957.10.1.rt56.921.el7]
 - [rt] Update source tree to match RHEL 7.6.z tree [1672406 1642619]
 - [fs] revert "[fs] nfs: Don't write back further requests if there is a pending write error" (Benjamin Coddington) [1672510 1656674]
