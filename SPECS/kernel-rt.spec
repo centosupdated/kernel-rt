@@ -7,10 +7,10 @@ Summary: The Linux Realtime kernel
 %global dist .el7
 
 # realtimeN
-%global rtbuild 921
+%global rtbuild 927
 
 # RHEL7 build number
-%global rhel_build 957.10.1
+%global rhel_build 957.12.1
 
 # The preempt RT patch level
 %global rttag rt56
@@ -214,7 +214,7 @@ Summary: The Linux Realtime kernel
 # problems with the newer kernel or lack certain things that make
 # integration in the distro harder than needed.
 #
-%define package_conflicts initscripts < 7.23, udev < 063-6, iptables < 1.3.2-1, ipw2200-firmware < 2.4, iwl4965-firmware < 228.57.2, selinux-policy-targeted < 1.25.3-14, squashfs-tools < 4.0, wireless-tools < 29-3, xfsprogs < 4.3.0, kmod < 20-9, kexec-tools < 2.0.14-3, shim-x64 < 12-2
+%define package_conflicts initscripts < 7.23, udev < 063-6, iptables < 1.3.2-1, ipw2200-firmware < 2.4, iwl4965-firmware < 228.57.2, selinux-policy-targeted < 1.25.3-14, squashfs-tools < 4.0, wireless-tools < 29-3, xfsprogs < 4.3.0, kmod < 20-9, kexec-tools < 2.0.14-3
 
 # We moved the drm include files into kernel-headers, make sure there's
 # a recent enough libdrm-devel on the system that doesn't have those.
@@ -322,16 +322,16 @@ Source10: sign-modules
 Source11: x509.genkey
 Source12: extra_certificates
 %if %{?released_kernel}
-Source13: centos-ca-secureboot.der 
-Source14: centossecureboot001.crt
-%define pesign_name centossecureboot001
+Source13: securebootca.cer
+Source14: secureboot.cer
+%define pesign_name redhatsecureboot301
 %else
-Source13: centos-ca-secureboot.der 
-Source14: centossecureboot001.crt
-%define pesign_name centossecureboot001
+Source13: redhatsecurebootca2.cer
+Source14: redhatsecureboot003.cer
+%define pesign_name redhatsecureboot003
 %endif
-Source15: centos-ldup.x509
-Source16: centos-kpatch.x509
+Source15: rheldup3.x509
+Source16: rhelkpatch1.x509
 
 Source22: perf
 Source23: perf-archive
@@ -353,9 +353,6 @@ Source1000: modprobe-dccp-blacklist.conf
 
 # Empty final patch file to facilitate testing of kernel patches
 Patch999999: linux-kernel-test.patch
-Patch1000: debrand-single-cpu.patch
-Patch1001: debrand-rh_taint.patch
-Patch1002: debrand-rh-i686-cpu.patch
 
 BuildRoot: %{_tmppath}/kernel-%{KVERREL}-root
 
@@ -611,9 +608,6 @@ cp -rl vanilla-%{kversion} linux-%{kversion}.%{_target_cpu}
 cd linux-%{kversion}.%{_target_cpu}
 
 ## Apply Patches here
-ApplyPatch debrand-single-cpu.patch
-ApplyPatch debrand-rh_taint.patch
-ApplyPatch debrand-rh-i686-cpu.patch
 ApplyPatch linux-kernel-test.patch
 
 # move off upstream version mechanism
@@ -844,6 +838,9 @@ BuildKernel() {
     # hack to remove .build-id conflict with RHEL kernel debuginfo
     rm -f $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/scripts/conmakehash
     rm -f $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/scripts/pnmtologo
+
+    # remove stale pyo and pyc files
+    find $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/scripts/ -name "*.py?" -exec rm {} \;
 
     if [ -d arch/%{asmarch}/include ]; then
       cp -a --parents arch/%{asmarch}/include $RPM_BUILD_ROOT/lib/modules/$KernelVer/build/
@@ -1370,6 +1367,8 @@ fi
 %ghost /boot/initramfs-%{KVERREL}%{?2:.%{2}}.img\
 %{expand:%%files %{?2:%{2}-}devel}\
 %defattr(-,root,root)\
+%exclude /usr/src/kernels/%{KVERREL}%{?2:.%{2}}/scripts/rt-tester/rt-tester.py?\
+%exclude /usr/src/kernels/%{KVERREL}%{?2:.%{2}}/scripts/tracing/draw_functrace.py?\
 %dir /usr/src/kernels\
 /usr/src/kernels/%{KVERREL}%{?2:.%{2}}\
 %if %{builddebuginfo}\
@@ -1429,8 +1428,102 @@ fi
 %endif
 
 %changelog
-* Thu Mar 14 2019 Johnny Hughes <johnny@centos.org>
-- Manual CentOS Debranding
+* Fri Apr 05 2019 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-957.12.1.rt56.927.el7]
+- build: remove stale files from the -devel packages (v3) [1689417 1642619]
+
+* Tue Apr 02 2019 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-957.12.1.rt56.926.el7]
+- [rt] Update source tree to match RHEL 7.6.z tree [1689417 1642619]
+
+* Tue Apr 02 2019 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-957.12.1.rt56.925.el7]
+- [rt] Update source tree to match RHEL 7.6.z tree [1689417 1642619]
+
+* Wed Mar 20 2019 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-957.12.1.rt56.924.el7]
+- [rt] Update source tree to match RHEL 7.6.z tree [1689417 1642619]
+- [kernel] locking/rwsem: Fix (possible) missed wakeup (Waiman Long) [1690323 1547078]
+- [kernel] futex: Fix (possible) missed wakeup (Waiman Long) [1690323 1547078]
+- [kernel] futex: Use smp_store_release() in mark_wake_futex() (Waiman Long) [1690323 1547078]
+- [kernel] sched/wake_q: Fix wakeup ordering for wake_q (Waiman Long) [1690323 1547078]
+- [kernel] sched/wake_q: Document wake_q_add() (Waiman Long) [1690323 1547078]
+- [scsi] mpt3sas: As per MPI-spec, use combined reply queue for SAS3.5 controllers when HBA supports more than 16 MSI-x vectors (Tomas Henzl) [1689379 1649288]
+- [x86] cpu: avoid crash in get_cpu_cache_id() (David Arcari) [1689120 1626279]
+- [net] igmp: Allow user-space configuration of igmp unsolicited report interval (Hangbin Liu) [1686771 1663941]
+- [net] igmp: Don't flush routing cache when force_igmp_version is modified (Hangbin Liu) [1686771 1663941]
+- [net] igmp: fix incorrect unsolicit report count after link down and up (Hangbin Liu) [1688225 1623359]
+- [net] igmp: fix incorrect unsolicit report count when join group (Hangbin Liu) [1688225 1623359]
+- [net] igmp: make function __ip_mc_inc_group() static (Hangbin Liu) [1688225 1623359]
+- [net] igmp: Reduce Unsolicited report interval to 1s when using IGMPv3 (Hangbin Liu) [1688225 1623359]
+- [netdrv] cxgb4: Mask out interrupts that are not enabled (Arjun Vynipadath) [1687487 1678729]
+- [acpi] apci / watchdog: enable acpi_watchdog_uses_rtc (David Arcari) [1683078 1663637]
+- [watchdog] simplify getting .drvdata (David Arcari) [1683079 1666393]
+- [acpi] acpi / watchdog: Prefer iTCO_wdt always when WDAT table uses RTC SRAM (David Arcari) [1683079 1666393]
+- [acpi] acpi / watchdog: Prefer iTCO_wdt on Lenovo Z50-70 (David Arcari) [1683079 1666393]
+- [acpi] acpi / watchdog: properly initialize resources (David Arcari) [1683079 1666393]
+- [acpi] acpi / watchdog: Fix init failure with overlapping register regions (David Arcari) [1683079 1666393]
+- [acpi] acpi / watchdog: Print out error number when device creation fails (David Arcari) [1683079 1666393]
+- [net] netfilter: nat: limit port clash resolution attempts (Florian Westphal) [1683093 1654777]
+- [net] netfilter: nat: remove l4 protocol port rovers (Florian Westphal) [1683093 1654777]
+- [net] netfilter: nat: cope with negative port range (Florian Westphal) [1683093 1654777]
+- [x86] mm/fault: Allow stack access below rsp (Waiman Long) [1678221 1651416]
+- [nvme] nvme-rdma: fix possible double free of controller async event buffer (David Milburn) [1678214 1659532]
+- [nvme] nvme-rdma: fix possible free of a non-allocated async event buffer (David Milburn) [1678214 1659532]
+- [nvme] nvme-rdma: stop admin queue before freeing it (David Milburn) [1678214 1659532]
+- [nvme] rdma: fix double freeing of async event data (David Milburn) [1678216 1655786]
+- [md] fix memleak for mempool (Nigel Croxon) [1678215 1599780]
+- [md] Memory leak when flush bio size is zero (Nigel Croxon) [1678215 1599780]
+- [md] fix lock contention for flush bios (Nigel Croxon) [1678215 1599780]
+- [net] ipv6: rate-limit probes for neighbourless routes (Sabrina Dubroca) [1677179 1637821]
+- [net] ipv6: Re-arrange code in rt6_probe() (Sabrina Dubroca) [1677179 1637821]
+- [netdrv] cxgb4: update supported DCB version (Arjun Vynipadath) [1673821 1668570]
+- [netdrv] cxgb4: when disabling dcb set txq dcb priority to 0 (Arjun Vynipadath) [1673821 1668570]
+- [kvm] kvm: fix kvm_ioctl_create_device() reference counting (Paolo Bonzini) [1671922 1671923] {CVE-2019-6974}
+- [kvm] KVM: nVMX: unconditionally cancel preemption timer in free_nested (Paolo Bonzini) [1671905 1671906] {CVE-2019-7221}
+- [mm] page-writeback.c: fix range_cyclic writeback vs writepages deadlock (Brian Foster) [1673281 1591574]
+- [fs] rbd: avoid corruption on partially completed bios (Ilya Dryomov) [1672514 1613493]
+
+* Thu Mar 14 2019 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-957.11.1.rt56.923.el7]
+- [rt] Use new build target and certificates [1684127]
+- Revert "[x86] kvm/irqchip: kvm_arch_irq_routing_update renaming split" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm/x86: split ioapic-handled and EOI exit bitmaps" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm/x86: Hyper-V synthetic interrupt controller" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm/x86: Hyper-V kvm exit" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm/x86: Rearrange func's declarations inside Hyper-V header" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm/x86: Added Hyper-V vcpu_to_hv_vcpu()/hv_vcpu_to_vcpu() helpers" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm/x86: Hyper-V SynIC message slot pending clearing at SINT ack" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm/x86: Hyper-V SynIC timers" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm/x86: Remove Hyper-V SynIC timer stopping" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm/x86: Hyper-V timers fix incorrect logical operation" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm/x86: Drop stimer_stop() function" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm/x86: Hyper-V unify stimer_start() and stimer_restart()" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm/x86: Reorg stimer_expiration() to better control timer restart" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm/x86: Hyper-V fix SynIC timer disabling condition" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm/x86: Skip SynIC vector check for QEMU side" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm/x86: Update SynIC timers on guest entry only" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm/x86: Hyper-V SynIC tracepoints" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm/x86: Hyper-V SynIC timers tracepoints" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm/x86: Reject Hyper-V hypercall continuation" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm/x86: Hyper-V VMBus hypercall userspace exit" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm: hyper-v: do not do hypercall userspace exits if SynIC is disabled" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm: x86: hyperv: make function static to avoid compiling warning" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm: x86: use delivery to self in hyperv synic" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm: x86: fix NULL deref in vcpu_scan_ioapic" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm: Add kvm_vcpu_get_idx to get vcpu index in kvm->vcpus" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm: x86: hyperv: add KVM_CAP_HYPERV_SYNIC2" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm: x86: hyperv: avoid livelock in oneshot SynIC timers" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm/hyper-v: remove stale entries from vec_bitmap/auto_eoi_bitmap on vector change" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm/hyper-v: inject #GP only when invalid SINTx vector is unmasked" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm: x86: #GP when guest attempts to write MCi_STATUS register w/o 0" (Daniel Bristot de Oliveira) [1688673]
+- Revert "[x86] kvm: x86: ensure all MSRs can always be KVM_GET/SET_MSR'd" (Daniel Bristot de Oliveira) [1688673]
+- [net] netfilter: nf_nat: skip nat clash resolution for same-origin entries (Florian Westphal) [1686766 1648965]
+- [net] netfilter: nf_conntrack: resolve clash for matching conntracks (Florian Westphal) [1686766 1648965]
+- [net] netfilter: conntrack: skip clash resolution if nat is in place (Florian Westphal) [1686766 1648965]
+- [net] netfilter: conntrack: introduce clash resolution on insertion race (Florian Westphal) [1686766 1648965]
+- [net] netfilter: conntrack: fix race between confirmation and flush (Florian Westphal) [1686766 1648965]
+- [net] netfilter: conntrack: introduce nf_ct_acct_update() (Florian Westphal) [1686766 1648965]
+- [netdrv] hv_netvsc: Fix a network regression after ifdown/ifup (Mohammed Gamal) [1679997 1661632]
+
+* Thu Feb 28 2019 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-957.10.1.rt56.922.el7]
+- [rt] Update source tree to match RHEL 7.6.z tree [1672406 1642619]
+- [rt] Minor updates to the build machinery [1672406 1642619]
 
 * Thu Feb 07 2019 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-957.10.1.rt56.921.el7]
 - [rt] Update source tree to match RHEL 7.6.z tree [1672406 1642619]
