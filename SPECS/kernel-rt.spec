@@ -33,10 +33,10 @@ Summary: The Linux kernel
 # define buildid .local
 
 %define rpmversion 4.18.0
-%define pkgrelease 80.7.1.rt9.153.el8_0
+%define pkgrelease 80.7.2.rt9.154.el8_0
 
 # allow pkg_release to have configurable %%{?dist} tag
-%define specrelease 80.7.1.rt9.153%{?dist}
+%define specrelease 80.7.2.rt9.154%{?dist}
 
 %define pkg_release %{specrelease}%{?buildid}
 
@@ -127,7 +127,7 @@ Summary: The Linux kernel
 # The preempt RT patch level
 %global rttag .rt9
 # realtimeN
-%global rtbuild .153
+%global rtbuild .154
 %define with_headers 0
 %define with_cross_headers 0
 %define with_perf 0
@@ -2207,6 +2207,15 @@ fi
 #
 #
 %changelog
+* Fri Jul 26 2019 Clark Williams <williams@redhat.com> [4.18.0-80.7.2.rt9.154.el8_0]
+- [rt] Merged RHEL kernel-4.18.0-80.7.2.el8_0 into RT tree as kernel-rt-4.18.0-80.7.2.rt9.153.el8_0 (Clark Williams) [1717516 1678887]
+- [x86] x86/entry/64: Use JMP instead of JMPQ (Josh Poimboeuf) [1724500 1724501] {CVE-2019-1125}
+- [x86] x86/speculation: Enable Spectre v1 swapgs mitigations (Josh Poimboeuf) [1724500 1724501] {CVE-2019-1125}
+- [x86] x86/speculation: Prepare entry code for Spectre v1 swapgs mitigations (Josh Poimboeuf) [1724500 1724501] {CVE-2019-1125}
+- [x86] x86/cpufeatures: Combine word 11 and 12 into a new scattered features word (Josh Poimboeuf) [1724500 1724501] {CVE-2019-1125}
+- [x86] x86/cpufeatures: Carve out CQM features retrieval (Josh Poimboeuf) [1724500 1724501] {CVE-2019-1125}
+- [kernel] ptrace: Fix ->ptracer_cred handling for PTRACE_TRACEME (Aristeu Rozanski) [1730958 1730959] {CVE-2019-13272}
+
 * Mon Jun 24 2019 Clark Williams <williams@redhat.com> [4.18.0-80.7.1.rt9.153.el8_0]
 - [rt] Merged RHEL kernel-4.18.0-80.7.1.el8_0 into RT tree as kernel-rt-4.18.0-80.7.1.rt9.152.el8_0 (Clark Williams) [1717516 1678887]
 - [x86] Update stepping values for Whiskey Lake U/Y (David Arcari) [1722372 1704801]
