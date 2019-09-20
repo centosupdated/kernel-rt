@@ -33,10 +33,10 @@ Summary: The Linux kernel
 # define buildid .local
 
 %define rpmversion 4.18.0
-%define pkgrelease 80.11.1.rt9.156.el8_0
+%define pkgrelease 80.11.2.rt9.157.el8_0
 
 # allow pkg_release to have configurable %%{?dist} tag
-%define specrelease 80.11.1.rt9.156%{?dist}
+%define specrelease 80.11.2.rt9.157%{?dist}
 
 %define pkg_release %{specrelease}%{?buildid}
 
@@ -127,7 +127,7 @@ Summary: The Linux kernel
 # The preempt RT patch level
 %global rttag .rt9
 # realtimeN
-%global rtbuild .156
+%global rtbuild .157
 %define with_headers 0
 %define with_cross_headers 0
 %define with_perf 0
@@ -2207,6 +2207,10 @@ fi
 #
 #
 %changelog
+* Mon Sep 16 2019 Clark Williams <williams@redhat.com> [4.18.0-80.11.2.rt9.157.el8_0]
+- [rt] Merged RHEL kernel-4.18.0-80.11.2.el8_0 into RT tree as kernel-rt-4.18.0-80.11.2.rt9.156.el8_0 (Clark Williams) [1734475 1678887]
+- [vhost] vhost: make sure log_num < in_num (=?UTF-8?q?Eugenio=20P=C3=A9rez?=) [1750881 1750882] {CVE-2019-14835}
+
 * Tue Sep 03 2019 Clark Williams <williams@redhat.com> [4.18.0-80.11.1.rt9.156.el8_0]
 - [rt] Merged RHEL kernel-4.18.0-80.11.1.el8_0 into RT tree as kernel-rt-4.18.0-80.11.1.rt9.155.el8_0 (Clark Williams) [1734475 1678887]
 - [wireless] mwifiex: Don't abort on small, spec-compliant vendor IEs (Jarod Wilson) [1714475 1728992]
