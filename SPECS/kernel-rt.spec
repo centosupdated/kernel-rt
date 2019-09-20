@@ -7,10 +7,10 @@ Summary: The Linux Realtime kernel
 %global dist .el7
 
 # realtimeN
-%global rtbuild 1024
+%global rtbuild 1025
 
 # RHEL7 build number
-%global rhel_build 1062.1.1
+%global rhel_build 1062.1.2
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1433,6 +1433,10 @@ fi
 %endif
 
 %changelog
+* Mon Sep 16 2019 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-1062.1.2.rt56.1025.el7]
+- [rt] Update source tree to match RHEL rhel-7.7.z tree [1740918 1708718]
+- [vhost] vhost: make sure log_num < in_num (Eugenio Perez) [1750879 1750880] {CVE-2019-14835}
+
 * Wed Aug 14 2019 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-1062.1.1.rt56.1024.el7]
 - [rt] timers: condense pending bitmap information (Marcelo Tosatti) [1690543 1550584]
 - [rt] timers: do not raise softirq unconditionally (spinlockless version) (Marcelo Tosatti) [1690543 1550584]
