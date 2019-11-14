@@ -7,10 +7,10 @@ Summary: The Linux Realtime kernel
 %global dist .el7
 
 # realtimeN
-%global rtbuild 1028
+%global rtbuild 1029
 
 # RHEL7 build number
-%global rhel_build 1062.4.2
+%global rhel_build 1062.4.3
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1433,6 +1433,10 @@ fi
 %endif
 
 %changelog
+* Tue Nov 12 2019 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-1062.4.3.rt56.1029.el7]
+- [rt] Update source tree to match RHEL rhel-7.7.z tree [1740918 1708718]
+- [drm] drm/i915/cmdparser: Fix jump whitelist clearing (Dave Airlie) [1756882 1756883] {CVE-2019-0155}
+
 * Wed Nov 06 2019 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-1062.4.2.rt56.1028.el7]
 - [rt] Update source tree to match RHEL rhel-7.7.z tree [1740918 1708718]
 - [drm] drm/i915: Lower RM timeout to avoid DSI hard hangs (Dave Airlie) [1756815 1756816] {CVE-2019-0154}
