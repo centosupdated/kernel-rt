@@ -3,16 +3,14 @@
 
 Summary: The Linux Realtime kernel
 
-# catch building on Fedora
-%if "%{?dist}" == "" || "0%{?fedora}" != "0"
+# force to el7
 %global dist .el7
-%endif
 
 # realtimeN
-%global rtbuild 1093
+%global rtbuild 1103
 
 # RHEL7 build number
-%global rhel_build 1127
+%global rhel_build 1127.8.2
 
 # The preempt RT patch level
 %global rttag rt56
@@ -219,7 +217,7 @@ Summary: The Linux Realtime kernel
 # problems with the newer kernel or lack certain things that make
 # integration in the distro harder than needed.
 #
-%define package_conflicts initscripts < 7.23, udev < 063-6, iptables < 1.3.2-1, ipw2200-firmware < 2.4, iwl4965-firmware < 228.57.2, selinux-policy-targeted < 1.25.3-14, squashfs-tools < 4.0, wireless-tools < 29-3, xfsprogs < 4.3.0, kmod < 20-9, kexec-tools < 2.0.14-3, shim-x64 < 12-2
+%define package_conflicts initscripts < 7.23, udev < 063-6, iptables < 1.3.2-1, ipw2200-firmware < 2.4, iwl4965-firmware < 228.57.2, selinux-policy-targeted < 1.25.3-14, squashfs-tools < 4.0, wireless-tools < 29-3, xfsprogs < 4.3.0, kmod < 20-9, kexec-tools < 2.0.14-3
 
 # We moved the drm include files into kernel-headers, make sure there's
 # a recent enough libdrm-devel on the system that doesn't have those.
@@ -327,16 +325,16 @@ Source10: sign-modules
 Source11: x509.genkey
 Source12: extra_certificates
 %if %{?released_kernel}
-Source13: centos-ca-secureboot.der
-Source14: centossecureboot001.crt
-%define pesign_name centossecureboot001
+Source13: securebootca.cer
+Source14: secureboot.cer
+%define pesign_name redhatsecureboot301
 %else
-Source13: centos-ca-secureboot.der
-Source14: centossecureboot001.crt
-%define pesign_name centossecureboot001
+Source13: redhatsecurebootca2.cer
+Source14: redhatsecureboot003.cer
+%define pesign_name redhatsecureboot003
 %endif
-Source15: centos-ldup.x509
-Source16: centos-kpatch.x509
+Source15: rheldup3.x509
+Source16: rhelkpatch1.x509
 
 Source22: perf
 Source23: perf-archive
@@ -359,10 +357,6 @@ Source1000: modprobe-dccp-blacklist.conf
 
 # Empty final patch file to facilitate testing of kernel patches
 Patch999999: linux-kernel-test.patch
-
-Patch1000: debrand-single-cpu.patch
-Patch1001: debrand-rh_taint.patch
-Patch1002: debrand-rh-i686-cpu.patch
 
 BuildRoot: %{_tmppath}/kernel-%{KVERREL}-root
 
@@ -624,9 +618,6 @@ cp -rl vanilla-%{kversion} linux-%{kversion}.%{_target_cpu}
 cd linux-%{kversion}.%{_target_cpu}
 
 ## Apply Patches here
-ApplyPatch debrand-single-cpu.patch
-ApplyPatch debrand-rh_taint.patch
-ApplyPatch debrand-rh-i686-cpu.patch
 ApplyPatch linux-kernel-test.patch
 
 # move off upstream version mechanism
@@ -1448,6 +1439,101 @@ fi
 %endif
 
 %changelog
+* Fri May 08 2020 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-1127.8.2.rt56.1103.el7]
+- [rt] Update source tree to match RHEL rhel-7.8.z tree [1812282 1708718]
+- [net] netlabel: cope with NULL catmap (Paolo Abeni) [1827239 1827241] {CVE-2020-10711}
+
+* Sat Apr 25 2020 Tom Rix <trix@redhat.com> [3.10.0-1127.8.1.rt56.1102.el7]
+- [rt] Update source tree to match RHEL rhel-7.8.z tree [1812282 1708718]
+- [scsi] scsi: qla2xxx: initialize fc4_type_priority (Nilesh Javali) [1827274 1808129]
+
+* Wed Apr 22 2020 Tom Rix <trix@redhat.com> [3.10.0-1127.7.1.rt56.1101.el7]
+- [rt] Update source tree to match RHEL rhel-7.8.z tree [1812282 1708718]
+- [net] sched: flower: insert new filter to idr after setting its mask (Davide Caratti) [1824548 1785141]
+- [netdrv] r8169: fix network stalls due to missing bit TXCFG_AUTO_FIFO (Corinna Vinschen) [1822548 1787263]
+- [net] net_sched: remove a bogus warning in hfsc (Davide Caratti) [1821262 1781323]
+- [net] tcp: make tcp_space() aware of socket backlog (Guillaume Nault) [1817499 1790840]
+- [scsi] iscsi: Avoid potential deadlock in iscsi_if_rx func (Oleksandr Natalenko) [1817497 1715986]
+- [scsi] scsi: avoid repetitive logging of device offline messages (Nilesh Javali) [1815596 1798042]
+- [scsi] qla2xxx: Fix I/Os being passed down when FC device is being deleted (Nilesh Javali) [1815596 1798042]
+- [scsi] scsi: qla2xxx: Fix unbound sleep in fcport delete path (Nilesh Javali) [1815596 1798042]
+- [scsi] scsi: qla2xxx: Fix hang in fcport delete path (Nilesh Javali) [1815596 1798042]
+- [scsi] scsi: qla2xxx: Fix stuck session in GNL (Nilesh Javali) [1815596 1798042]
+- [scsi] scsi: qla2xxx: Correct fcport flags handling (Nilesh Javali) [1815596 1798042]
+- [scsi] scsi: qla2xxx: Remove defer flag to indicate immeadiate port loss (Nilesh Javali) [1815596 1798042]
+- [scsi] scsi: megaraid_sas: fixup MSIx interrupt setup during resume (Tomas Henzl) [1813249 1807077]
+- [md] dm mpath: call clear_request_fn_mpio() in multipath_release_clone() (Mike Snitzer) [1812937 1806400]
+- [scsi] scsi: implement .cleanup_rq callback (Mike Snitzer) [1812937 1806400]
+- [md] blk-mq: add callback of .cleanup_rq (Mike Snitzer) [1812937 1806400]
+- [md] dm rq: fix checking of dm_dispatch_clone_request's return value (Ming Lei) [1814537 1805401]
+
+* Thu Apr 16 2020 Tom Rix <trix@redhat.com> [3.10.0-1127.6.1.rt56.1100.el7]
+- [rt] Update source tree to match RHEL rhel-7.8.z tree [1812282 1708718]
+- [x86] x86/debug: Extend the lower bound of crash kernel low reservations (Pingfan Liu) [1817502 1811511]
+
+* Mon Apr 06 2020 Tom Rix <trix@redhat.com> [3.10.0-1127.5.1.rt56.1099.el7]
+- [rt] Update source tree to match RHEL rhel-7.8.z tree [1812282 1708718]
+- [netdrv] hv/netvsc: Fix NULL dereference at single queue mode fallback (Mohammed Gamal) [1817935 1806488]
+- [netdrv] hv/netvsc: fix handling of fallback to single queue mode (Mohammed Gamal) [1817935 1806488]
+- [netdrv] hv_netvsc: Fix unwanted rx_table reset (Mohammed Gamal) [1817935 1806488]
+- [netdrv] hv_netvsc: Fix tx_table init in rndis_set_subchannel() (Mohammed Gamal) [1817935 1806488]
+- [netdrv] hv_netvsc: fix typos in code comments (Mohammed Gamal) [1817935 1806488]
+- [netdrv] hv_netvsc: Fix a deadlock by getting rtnl lock earlier in netvsc_probe() (Mohammed Gamal) [1817935 1806488]
+- [netdrv] hv_netvsc: Fix hash key value reset after other ops (Mohammed Gamal) [1817935 1806488]
+- [netdrv] hv_netvsc: Refactor assignments of struct netvsc_device_info (Mohammed Gamal) [1817935 1806488]
+- [netdrv] hv_netvsc: split sub-channel setup into async and sync (Mohammed Gamal) [1817935 1806488]
+- [netdrv] hv_netvsc: Fix send_table offset in case of a host bug (Mohammed Gamal) [1817935 1806488]
+- [netdrv] hv_netvsc: Add NetVSP v6 and v6.1 into version negotiation (Mohammed Gamal) [1817935 1806488]
+- [netdrv] hv_netvsc: Fix offset usage in netvsc_send_table() (Mohammed Gamal) [1817935 1806488]
+- [netdrv] hv_netvsc: simplify receive side calling arguments (Mohammed Gamal) [1817935 1806488]
+
+* Wed Apr 01 2020 Tom Rix <trix@redhat.com> [3.10.0-1127.4.1.rt56.1098.el7]
+- [rt] Update source tree to match RHEL rhel-7.8.z tree [1812282 1708718]
+- [x86] kvm: x86: do not reset microcode version on INIT or RESET (Paolo Bonzini) [1814003 1801852]
+- [x86] kvm: x86: list MSR_IA32_UCODE_REV as an emulated MSR (Paolo Bonzini) [1814003 1801852]
+- [x86] kvm: x86: Allow userspace to define the microcode version (Paolo Bonzini) [1814003 1801852]
+
+* Tue Mar 24 2020 Tom Rix <trix@redhat.com> [3.10.0-1127.3.1.rt56.1097.el7]
+- [rt] Update source tree to match RHEL rhel-7.8.z tree [1812282 1708718]
+- [md] md/raid6: Set R5_ReadError when there is read failure on parity disk (Xiao Ni) [1810062 1804569]
+- [kernel] blktrace: fix dereference after null check (Ming Lei) [1806367 1798318] {CVE-2019-19768}
+- [kernel] blktrace: Protect q->blk_trace with RCU (Ming Lei) [1806367 1798318] {CVE-2019-19768}
+- [kernel] blktrace: fix trace mutex deadlock (Ming Lei) [1806367 1798318] {CVE-2019-19768}
+- [kernel] blktrace: fix unlocked registration of tracepoints (Ming Lei) [1806367 1798318] {CVE-2019-19768}
+- [kernel] blktrace: fix unlocked access to init/start-stop/teardown (Ming Lei) [1806367 1798318] {CVE-2019-19768}
+
+* Fri Mar 20 2020 Tom Rix <trix@redhat.com> [3.10.0-1127.2.1.rt56.1096.el7]
+- [rt] Update source tree to match RHEL rhel-7.8.z tree [1812282 1708718]
+- [kernel] tick-sched: Update nohz load even if tick already stopped (Scott Wood) [1808030 1694877]
+
+* Fri Mar 13 2020 Tom Rix <trix@redhat.com> [3.10.0-1127.2.1.rt56.1095.el7]
+- [rt] Update source tree to match RHEL rhel-7.8.z tree [1812282 1708718]
+- [kernel] tick-sched: Update nohz load even if tick already stopped (Scott Wood) [1808030 1694877]
+
+* Wed Mar 11 2020 Tom Rix <trix@redhat.com> [3.10.0-1127.1.1.rt56.1094.el7]
+- [rt] Update source tree to match RHEL rhel-7.8.z tree [1812282 1708718]
+- [net] openvswitch: support asymmetric conntrack (Aaron Conole) [1806447 1757759]
+- [kernel] audit: CONFIG_CHANGE don't log internal bookkeeping as an event (Richard Guy Briggs) [1806430 1777239]
+- [kernel] tracing: Fix possible double free on failure of allocating trace buffer (Jerome Marchand) [1803010 1803011] {CVE-2017-18595}
+- [kernel] tracing: Fix crash when it fails to alloc ring buffer (Jerome Marchand) [1803010 1803011] {CVE-2017-18595}
+- [base] of: to support binding numa node to specified device in devicetree (Jeff Moyer) [1801699 1791883]
+- [ptp] ptp: free ptp device pin descriptors properly (Vladis Dronov) [1798396 1774657]
+- [ptp] ptp: fix the race between the release of ptp_clock and cdev (Vladis Dronov) [1798396 1774657]
+- [ptp] ptp: Fix pass zero to ERR_PTR() in ptp_clock_register (Vladis Dronov) [1798396 1774657]
+- [ptp] ptp: create "pins" together with the rest of attributes (Vladis Dronov) [1798396 1774657]
+- [ptp] ptp: use is_visible method to hide unused attributes (Vladis Dronov) [1798396 1774657]
+- [ptp] ptp: use kcalloc when allocating arrays (Vladis Dronov) [1798396 1774657]
+- [ptp] ptp: do not explicitly set drvdata in ptp_clock_register() (Vladis Dronov) [1798396 1774657]
+- [ptp] drivers/ptp: Fix kernel memory disclosure (Vladis Dronov) [1798396 1774657]
+- [ptp] ptp: Fix resource leak in case of error (Vladis Dronov) [1798396 1774657]
+- [netdrv] ptp: drivers: set the number of programmable pins (Vladis Dronov) [1798396 1774657]
+- [ptp] ptp: expose the programmable pins via sysfs (Vladis Dronov) [1798396 1774657]
+- [documentation] ptp: add the pin GET/SETFUNC ioctls to the testptp program (Vladis Dronov) [1798396 1774657]
+- [documentation] ptp: Allow selecting trigger/event index in testptp (Vladis Dronov) [1798396 1774657]
+- [documentation] ptp: add the PTP_SYS_OFFSET ioctl to the testptp program (Vladis Dronov) [1798396 1774657]
+- [netdrv] ixgbevf: Use cached link state instead of re-reading the value for ethtool (Ken Cox) [1796799 1794812]
+- [kernel] sched: Fix schedule_tail() to disable preemption (Phil Auld) [1796262 1771094]
+
 * Wed Feb 19 2020 Tom Rix <trix@redhat.com> [3.10.0-1127.rt56.1093.el7]
 - [rt] Update source tree to match RHEL rhel-7.8 tree [1708718]
 - [fs] flexfiles: Don't tie up all the rpciod threads in resends (Benjamin Coddington) [1778963]
