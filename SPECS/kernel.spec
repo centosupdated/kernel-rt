@@ -42,10 +42,10 @@
 # define buildid .local
 
 %define rpmversion 4.18.0
-%define pkgrelease 193.rt13.51.el8
+%define pkgrelease 193.1.2.rt13.53.el8_2
 
 # allow pkg_release to have configurable %%{?dist} tag
-%define specrelease 193.rt13.51%{?dist}
+%define specrelease 193.1.2.rt13.53%{?dist}
 
 %define pkg_release %{specrelease}%{?buildid}
 
@@ -54,6 +54,7 @@
 # All should default to 1 (enabled) and be flipped to 0 (disabled)
 # by later arch-specific checks.
 
+%define _with_kabidupchk 1
 # The following build options are enabled by default.
 # Use either --without <opt> in your rpmbuild command or force values
 # to 0 in here to disable them.
@@ -148,7 +149,7 @@
 # The preempt RT patch level
 %global rttag .rt13
 # realtimeN
-%global rtbuild .51
+%global rtbuild .53
 %define with_doc 0
 %define with_headers 0
 %define with_cross_headers 0
@@ -2464,6 +2465,23 @@ fi
 #
 #
 %changelog
+* Thu May 07 2020 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [4.18.0-193.1.2.rt13.53.el8_2]
+- [net] netlabel: cope with NULL catmap (Paolo Abeni) [1827249 1827251] {CVE-2020-10711}
+- [mm] s390/mm: fix page table upgrade vs 2ndary address mode accesses (Vladis Dronov) [1828153 1828154] {CVE-2020-11884}
+
+* Tue Apr 28 2020 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [4.18.0-193.1.1.rt13.52.el8_2]
+- [x86] kvm: x86: clear stale x86_emulate_ctxt->intercept value (Jon Maloy) [1824398 1806817] {CVE-2020-2732}
+- [x86] kvm: vmx: check descriptor table exits on instruction emulation (Jon Maloy) [1824398 1806817] {CVE-2020-2732}
+- [x86] kvm: nvmx: Check IO instruction VM-exit conditions (Jon Maloy) [1824398 1806817] {CVE-2020-2732}
+- [x86] kvm: nvmx: Refactor IO bitmap checks into helper function (Jon Maloy) [1824398 1806817] {CVE-2020-2732}
+- [x86] kvm: nvmx: Don't emulate instructions in guest mode (Jon Maloy) [1824398 1806817] {CVE-2020-2732}
+- [sound] ALSA: usb-audio: set the interface format after resume on Dell WD19 (Perry Yuan) [1821376 1807965]
+- [kernel] sched: Avoid scale real weight down to zero (Phil Auld) [1819909 1808562]
+- [netdrv] hv_netvsc: Fix unwanted rx_table reset (Mohammed Gamal) [1817945 1805950]
+- [netdrv] hv_netvsc: Fix tx_table init in rndis_set_subchannel() (Mohammed Gamal) [1817945 1805950]
+- [netdrv] hv_netvsc: Fix send_table offset in case of a host bug (Mohammed Gamal) [1817945 1805950]
+- [netdrv] hv_netvsc: Fix offset usage in netvsc_send_table() (Mohammed Gamal) [1817945 1805950]
+
 * Fri Mar 27 2020 Juri Lelli <juri.lelli@redhat.com> [4.18.0-193.rt13.51.el8]
 - [kvm] KVM: PPC: Book3S HV: Use __gfn_to_pfn_memslot in HPT page fault handler (Sam Bobroff) [1815491]
 - [net] tcp: also NULL skb->dev when copy was needed (Florian Westphal) [1775961]
