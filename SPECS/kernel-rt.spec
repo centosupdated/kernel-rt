@@ -10,7 +10,7 @@ Summary: The Linux Realtime kernel
 %global rtbuild 1116
 
 # RHEL7 build number
-%global rhel_build 1127.18.2
+%global rhel_build 1127.19.1
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1451,10 +1451,13 @@ fi
 %endif
 
 %changelog
-* Tue Jul 21 2020 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-1127.18.2.rt56.1116.el7]
+* Thu Aug 13 2020 Tom Rix <trix@redhat.com> [3.10.0-1127.19.1.rt56.1116.el7]
 - [rt] Update source tree to match RHEL rhel-7.8.z tree [1844620 1708718]
-- [crypto] pefile: Tolerate other pefile signatures after first (Lenny Szubowicz) [1837429 1837430] {CVE-2020-10713}
-- [kernel] Move to dual-signing to split signing keys up better (pjones) [1837429 1837430] {CVE-2020-10713}
+- [mm] memcg: fix NULL pointer dereference in __mem_cgroup_usage_unregister_event (Waiman Long) [1867441 1842715]
+- [mm] memcg: only free spare array when readers are done (Waiman Long) [1867441 1842715]
+- [kernel] modsign: Import certificates from optional MokListRT (Lenny Szubowicz) [1866971 1862840]
+- [crypto] crypto/pefile: Support multiple signatures in verify_pefile_signature (Lenny Szubowicz) [1866971 1862840]
+- [crypto] crypto/pefile: Tolerate other pefile signatures after first (Lenny Szubowicz) [1866971 1862840]
 
 * Tue Jul 14 2020 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-1127.18.1.rt56.1115.el7]
 - [rt] Update source tree to match RHEL rhel-7.8.z tree [1844620 1708718]
