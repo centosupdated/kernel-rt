@@ -3,16 +3,13 @@
 
 Summary: The Linux Realtime kernel
 
-# catch building on Fedora
-%if "%{?dist}" == "" || "0%{?fedora}" != "0"
 %global dist .el7
-%endif
 
 # realtimeN
-%global rtbuild 1131
+%global rtbuild 1133
 
 # RHEL7 build number
-%global rhel_build 1160
+%global rhel_build 1160.2.1
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1457,6 +1454,21 @@ fi
 %endif
 
 %changelog
+* Wed Sep 23 2020 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-1160.2.1.rt56.1133.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [1858095]
+- [edac] EDAC/i10nm: Update driver to support different bus number config register offsets (Aristeu Rozanski) [1840276]
+- [edac] EDAC, {skx, i10nm}: Make some configurations CPU model specific (Aristeu Rozanski) [1840276]
+- [net] test nouarg before dereferencing zerocopy pointers (Patrick Talbert) [1862273]
+- [net] packet: copy user buffers before orphan or clone (Patrick Talbert) [1862273]
+- [netdrv] net/mlx5e: Fix deallocation of non-fully init encap entries (Alaa Hleihel) [1874101]
+- [netdrv] net/mlx5e: Allow concurrent creation of encap entries (Alaa Hleihel) [1874101]
+- [netdrv] net/mlx5e: Protect encap hash table with mutex (Alaa Hleihel) [1874101]
+
+* Wed Sep 23 2020 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-1160.1.1.rt56.1132.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [1858095]
+- [net] netfilter: conntrack: allow sctp hearbeat after connection re-use (Florian Westphal) [1869751]
+- [scsi] scsi: ses: don't ask for diagnostic pages repeatedly during probe (Maurizio Lombardi) [1855324]
+
 * Tue Aug 18 2020 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-1160.rt56.1131.el7]
 - [rt] Update source tree to match RHEL rhel-7.9 tree [1790643]
 - [kernel] modsign: Add nomokvarconfig kernel parameter (Lenny Szubowicz) [1867857]
