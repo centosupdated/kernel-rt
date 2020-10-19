@@ -6,10 +6,10 @@ Summary: The Linux Realtime kernel
 %global dist .el7
 
 # realtimeN
-%global rtbuild 1133
+%global rtbuild 1134
 
 # RHEL7 build number
-%global rhel_build 1160.2.1
+%global rhel_build 1160.2.2
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1454,6 +1454,11 @@ fi
 %endif
 
 %changelog
+* Sat Oct 17 2020 Juri Lelli <juri.lelli@redhat.com> [3.10.0-1160.2.2.rt56.1134.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [1858095]
+- [net] bluetooth: l2cap: Fix calling sk_filter on non-socket based channel (Gopal Tiwari) [1888253] {CVE-2020-12351}
+- [net] bluetooth: a2mp: Fix not initializing all members (Gopal Tiwari) [1888797] {CVE-2020-12352}
+
 * Wed Sep 23 2020 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-1160.2.1.rt56.1133.el7]
 - [rt] Update source tree to match RHEL rhel-7.9.z tree [1858095]
 - [edac] EDAC/i10nm: Update driver to support different bus number config register offsets (Aristeu Rozanski) [1840276]
