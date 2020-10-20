@@ -42,10 +42,10 @@
 # define buildid .local
 
 %define rpmversion 4.18.0
-%define pkgrelease 193.19.1.rt13.70.el8_2
+%define pkgrelease 193.28.1.rt13.77.el8_2
 
 # allow pkg_release to have configurable %%{?dist} tag
-%define specrelease 193.19.1.rt13.70%{?dist}
+%define specrelease 193.28.1.rt13.77%{?dist}
 
 %define pkg_release %{specrelease}%{?buildid}
 
@@ -149,7 +149,7 @@
 # The preempt RT patch level
 %global rttag .rt13
 # realtimeN
-%global rtbuild .70
+%global rtbuild .77
 %define with_doc 0
 %define with_headers 0
 %define with_cross_headers 0
@@ -2478,6 +2478,142 @@ fi
 #
 #
 %changelog
+* Fri Oct 16 2020 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [4.18.0-193.28.1.rt13.77.el8_2]
+- [net] Bluetooth: L2CAP: Fix calling sk_filter on non-socket based channel (Gopal Tiwari) [1888256 1888258] {CVE-2020-12351}
+- [net] Bluetooth: A2MP: Fix not initializing all members (Gopal Tiwari) [1888906 1888807] {CVE-2020-12352}
+
+* Thu Oct 15 2020 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [4.18.0-193.27.1.rt13.76.el8_2]
+- [powerpc] powerpc/pseries: Do not initiate shutdown when system is running on UPS (Diego Domingos) [1882243 1870477]
+- [video] vgacon: Fix for missing check in scrollback handling (Lyude Paul) [1859471 1859472] {CVE-2020-14331}
+
+* Thu Oct 08 2020 Chris White <chwhite@redhat.com> [4.18.0-193.26.1.rt13.75.el8_2]
+- [firmware] efi: don't reserve MOK config table memory region (Kairui Song) [1879988 1878584]
+- [security] integrity: Load certs from the EFI MOK config table (Lenny Szubowicz) [1877528 1868306]
+- [security] integrity: Move import of MokListRT certs to a separate routine (Lenny Szubowicz) [1877528 1868306]
+- [firmware] efi: Support for MOK variable config table (Lenny Szubowicz) [1877528 1868306]
+- [security] efi: Only print errors about failing to get certs if EFI vars are found (Lenny Szubowicz) [1877528 1804969]
+- [fs] ceph: fix inode number handling on arches with 32-bit ino_t (Jeff Layton) [1875787 1866018]
+- [fs] ceph: handle zero-length feature mask in session messages (Jeff Layton) [1875787 1866018]
+- [fs] ceph: fix endianness bug when handling MDS session feature bits (Jeff Layton) [1875787 1866018]
+- [netdrv] net/mlx5e: Fix missing cleanup of ethtool steering during rep rx cleanup (Alaa Hleihel) [1857777 1856660]
+- [net] netfilter: conntrack: proc: rename stat column (Florian Westphal) [1882095 1875681]
+- [net] netfilter: conntrack: add clash resolution stat counter (Florian Westphal) [1882095 1875681]
+- [net] netfilter: conntrack: remove ignore stats (Florian Westphal) [1882095 1875681]
+- [net] netfilter: conntrack: do not increment two error counters at same time (Florian Westphal) [1882095 1875681]
+- [net] netfilter: conntrack: do not auto-delete clash entries on reply (Florian Westphal) [1882095 1875681]
+- [fs] xfs: fix boundary test in xfs_attr_shortform_verify (Eric Sandeen) [1881085 1875316] {CVE-2020-14385}
+- [kernel] time/tick-broadcast: Fix tick_broadcast_offline() lockdep complaint (Alexey Klimov) [1880081 1877380]
+- [net] atomics/treewide: Rename __atomic_add_unless() => atomic_fetch_add_unless() (Yauheni Kaliuta) [1880081 1813370]
+- [kernel] timers: Lower base clock forwarding threshold (Phil Auld) [1877417 1833096]
+
+* Fri Sep 25 2020 Chris White <chwhite@redhat.com> [4.18.0-193.24.1.rt13.74.el8_2]
+- [kernel] timers: Remove must_forward_clk (Phil Auld) [1877417 1833096]
+- [kernel] timers: Spare timer softirq until next expiry (Phil Auld) [1877417 1833096]
+- [kernel] timers: Expand clk forward logic beyond nohz (Phil Auld) [1877417 1833096]
+- [kernel] timers: Reuse next expiry cache after nohz exit (Phil Auld) [1877417 1833096]
+- [kernel] timers: Always keep track of next expiry (Phil Auld) [1877417 1833096]
+- [kernel] timers: Optimize _next_timer_interrupt() level iteration (Phil Auld) [1877417 1833096]
+- [kernel] timers: Add comments about calc_index() ceiling work (Phil Auld) [1877417 1833096]
+- [kernel] timers: Move trigger_dyntick_cpu() to enqueue_timer() (Phil Auld) [1877417 1833096]
+- [kernel] timers: Use only bucket expiry for base->next_expiry value (Phil Auld) [1877417 1833096]
+- [kernel] timers: Preserve higher bits of expiration on index calculation (Phil Auld) [1877417 1833096]
+- [kernel] timer: Fix wheel index calculation on last level (Phil Auld) [1877417 1833096]
+- [kernel] timer: Prevent base->clk from moving backward (Phil Auld) [1877417 1833096]
+- [kernel] timer: Read jiffies once when forwarding base clk (Phil Auld) [1877417 1833096]
+- [infiniband] RDMA/umem: Fix ib_umem_find_best_pgsz() (Kamal Heib) [1872424 1856158]
+- [net] net: accept an empty mask in /sys/class/net/*/queues/rx-*/rps_cpus (Nitesh Narayan Lal) [1870181 1868433]
+- [net] net: Restrict receive packets queuing to housekeeping CPUs (Nitesh Narayan Lal) [1867174 1844520]
+- [pci] PCI: Restrict probe functions to housekeeping CPUs (Nitesh Narayan Lal) [1867174 1844520]
+- [lib] lib: Restrict cpumask_local_spread to houskeeping CPUs (Nitesh Narayan Lal) [1867174 1844520]
+- [s390] s390/pci: Fix unexpected write combine on resource (Philipp Rudo) [1869276 1827311]
+
+* Thu Sep 17 2020 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [4.18.0-193.23.1.rt13.73.el8_2]
+- [net] packet: fix overflow in tpacket_rcv (Hangbin Liu) [1876223 1876224] {CVE-2020-14386}
+- [net] packet: make tp_drops atomic (Hangbin Liu) [1876223 1876224] {CVE-2020-14386}
+
+* Wed Sep 16 2020 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [4.18.0-193.22.1.rt13.72.el8_2]
+- [crypto] pefile: Support multiple signatures in verify_pefile_signature (Lenny Szubowicz) [1877530 1862072]
+- [crypto] Revert "pefile: Tolerate other pefile signatures after first" (Bruno Meneguele)
+- [infiniband] IB/hfi1: Fix another case where pq is left on waitlist (Kamal Heib) [1872766 1859209]
+- [infiniband] IB/hfi1: Ensure pq is not left on waitlist (Kamal Heib) [1872766 1859209]
+
+* Fri Sep 11 2020 Chris White <chwhite@redhat.com> [4.18.0-193.21.1.rt13.71.el8_2]
+- [scsi] scsi: ibmvfc: Fix NULL return compiler warning (Steve Best) [1866371 1810653]
+- [scsi] scsi: ibmvfc: Avoid loss of all paths during SVC node reboot (Steve Best) [1866371 1810653]
+- kernel-rt-4.18.0-193.20.1.rt13.70.el8_2 (Chris)
+- kernel-4.18.0-193.20.1.el8_2 (Bruno Meneguele)
+- IB/rdmavt: Fix RQ counting issues causing use of an invalid RWQE (Kamal Heib) [1872771 1850314]
+- blk-mq: Rerun dispatching in the case of budget contention (Ming Lei) [1869779 1824037]
+- blk-mq: Add blk_mq_delay_run_hw_queues() API call (Ming Lei) [1869779 1824037]
+- blk-mq: In blk_mq_dispatch_rq_list() "no budget" is a reason to kick (Ming Lei) [1869779 1824037]
+- blk-mq: Put driver tag in blk_mq_dispatch_rq_list() when no budget (Ming Lei) [1869779 1824037]
+- dm mpath: use double checked locking in fast path (Mike Snitzer) [1869386 1848651]
+- dm mpath: rename current_pgpath to pgpath in multipath_prepare_ioctl (Mike Snitzer) [1869386 1848651]
+- dm mpath: rework __map_bio() (Mike Snitzer) [1869386 1848651]
+- dm mpath: factor out multipath_queue_bio (Mike Snitzer) [1869386 1848651]
+- dm mpath: push locking down to must_push_back_rq() (Mike Snitzer) [1869386 1848651]
+- dm mpath: take m->lock spinlock when testing QUEUE_IF_NO_PATH (Mike Snitzer) [1869386 1848651]
+- dm mpath: changes from initial m->flags locking audit (Mike Snitzer) [1869386 1848651]
+- dm rq: don't call blk_mq_queue_stopped() in dm_stop_queue() (Mike Snitzer) [1869386 1848651]
+- dm: do not use waitqueue for request-based DM (Mike Snitzer) [1869386 1848651]
+- blk-mq: consider non-idle request as "inflight" in blk_mq_rq_inflight() (Mike Snitzer) [1869386 1848651]
+- sched/deadline: Initialize ->dl_boosted (Phil Auld) [1867612 1854179]
+- sched/core: Fix PI boosting between RT and DEADLINE tasks (Phil Auld) [1867612 1854179]
+- net/smc: tolerate future SMCD versions (Philipp Rudo) [1866390 1854992]
+- openvswitch: fixes potential deadlock in dp cleanup code (Eelco Chaudron) [1859216 1845662]
+- openvswitch: reorder masks array based on usage (Eelco Chaudron) [1859216 1845662]
+- openvswitch: take into account de-fragmentation/gso_size in execute_check_pkt_len (Lorenzo Bianconi) [1860169 1851888]
+- [infiniband] IB/rdmavt: Fix RQ counting issues causing use of an invalid RWQE (Kamal Heib) [1872771 1850314]
+- [block] blk-mq: Rerun dispatching in the case of budget contention (Ming Lei) [1869779 1824037]
+- [block] blk-mq: Add blk_mq_delay_run_hw_queues() API call (Ming Lei) [1869779 1824037]
+- [block] blk-mq: In blk_mq_dispatch_rq_list() "no budget" is a reason to kick (Ming Lei) [1869779 1824037]
+- [block] blk-mq: Put driver tag in blk_mq_dispatch_rq_list() when no budget (Ming Lei) [1869779 1824037]
+- [md] dm mpath: use double checked locking in fast path (Mike Snitzer) [1869386 1848651]
+- [md] dm mpath: rename current_pgpath to pgpath in multipath_prepare_ioctl (Mike Snitzer) [1869386 1848651]
+- [md] dm mpath: rework __map_bio() (Mike Snitzer) [1869386 1848651]
+- [md] dm mpath: factor out multipath_queue_bio (Mike Snitzer) [1869386 1848651]
+- [md] dm mpath: push locking down to must_push_back_rq() (Mike Snitzer) [1869386 1848651]
+- [md] dm mpath: take m->lock spinlock when testing QUEUE_IF_NO_PATH (Mike Snitzer) [1869386 1848651]
+- [md] dm mpath: changes from initial m->flags locking audit (Mike Snitzer) [1869386 1848651]
+- [md] dm rq: don't call blk_mq_queue_stopped() in dm_stop_queue() (Mike Snitzer) [1869386 1848651]
+- [md] dm: do not use waitqueue for request-based DM (Mike Snitzer) [1869386 1848651]
+- [block] blk-mq: consider non-idle request as "inflight" in blk_mq_rq_inflight() (Mike Snitzer) [1869386 1848651]
+- [kernel] sched/deadline: Initialize ->dl_boosted (Phil Auld) [1867612 1854179]
+- [kernel] sched/core: Fix PI boosting between RT and DEADLINE tasks (Phil Auld) [1867612 1854179]
+- [net] net/smc: tolerate future SMCD versions (Philipp Rudo) [1866390 1854992]
+- [net] openvswitch: fixes potential deadlock in dp cleanup code (Eelco Chaudron) [1859216 1845662]
+- [net] openvswitch: reorder masks array based on usage (Eelco Chaudron) [1859216 1845662]
+- [net] openvswitch: take into account de-fragmentation/gso_size in execute_check_pkt_len (Lorenzo Bianconi) [1860169 1851888]
+
+* Fri Sep 04 2020 Chris <chwhite@redhat.com> [4.18.0-193.20.1.rt13.70.el8_2]
+- [infiniband] IB/rdmavt: Fix RQ counting issues causing use of an invalid RWQE (Kamal Heib) [1872771 1850314]
+- [block] blk-mq: Rerun dispatching in the case of budget contention (Ming Lei) [1869779 1824037]
+- [block] blk-mq: Add blk_mq_delay_run_hw_queues() API call (Ming Lei) [1869779 1824037]
+- [block] blk-mq: In blk_mq_dispatch_rq_list() "no budget" is a reason to kick (Ming Lei) [1869779 1824037]
+- [block] blk-mq: Put driver tag in blk_mq_dispatch_rq_list() when no budget (Ming Lei) [1869779 1824037]
+- [md] dm mpath: use double checked locking in fast path (Mike Snitzer) [1869386 1848651]
+- [md] dm mpath: rename current_pgpath to pgpath in multipath_prepare_ioctl (Mike Snitzer) [1869386 1848651]
+- [md] dm mpath: rework __map_bio() (Mike Snitzer) [1869386 1848651]
+- [md] dm mpath: factor out multipath_queue_bio (Mike Snitzer) [1869386 1848651]
+- [md] dm mpath: push locking down to must_push_back_rq() (Mike Snitzer) [1869386 1848651]
+- [md] dm mpath: take m->lock spinlock when testing QUEUE_IF_NO_PATH (Mike Snitzer) [1869386 1848651]
+- [md] dm mpath: changes from initial m->flags locking audit (Mike Snitzer) [1869386 1848651]
+- [md] dm rq: don't call blk_mq_queue_stopped() in dm_stop_queue() (Mike Snitzer) [1869386 1848651]
+- [md] dm: do not use waitqueue for request-based DM (Mike Snitzer) [1869386 1848651]
+- [block] blk-mq: consider non-idle request as "inflight" in blk_mq_rq_inflight() (Mike Snitzer) [1869386 1848651]
+- [kernel] sched/deadline: Initialize ->dl_boosted (Phil Auld) [1867612 1854179]
+- [kernel] sched/core: Fix PI boosting between RT and DEADLINE tasks (Phil Auld) [1867612 1854179]
+- [net] net/smc: tolerate future SMCD versions (Philipp Rudo) [1866390 1854992]
+- [net] openvswitch: fixes potential deadlock in dp cleanup code (Eelco Chaudron) [1859216 1845662]
+- [net] openvswitch: reorder masks array based on usage (Eelco Chaudron) [1859216 1845662]
+- [net] openvswitch: take into account de-fragmentation/gso_size in execute_check_pkt_len (Lorenzo Bianconi) [1860169 1851888]
+- [net] tcp: add sanity tests in tcp_add_backlog() (Guillaume Nault) [1861378 1790843]
+- [net] tcp: implement coalescing on backlog queue (Guillaume Nault) [1861378 1790843]
+- [include] tcp: make tcp_space() aware of socket backlog (Guillaume Nault) [1861378 1790843]
+- [net] tcp: take care of compressed acks in tcp_add_reno_sack() (Guillaume Nault) [1861378 1790843]
+- [include] tcp: hint compiler about sack flows (Guillaume Nault) [1861378 1790843]
+- [net] tcp: drop dst in tcp_add_backlog() (Guillaume Nault) [1861378 1790843]
+
 * Wed Aug 26 2020 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [4.18.0-193.19.1.rt13.70.el8_2]
 - [net] tcp: add sanity tests in tcp_add_backlog() (Guillaume Nault) [1861378 1790843]
 - [net] tcp: implement coalescing on backlog queue (Guillaume Nault) [1861378 1790843]
