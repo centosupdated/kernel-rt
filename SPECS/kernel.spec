@@ -42,10 +42,10 @@
 # define buildid .local
 
 %define rpmversion 4.18.0
-%define pkgrelease 240.rt7.54.el8
+%define pkgrelease 240.1.1.rt7.55.el8_3
 
 # allow pkg_release to have configurable %%{?dist} tag
-%define specrelease 240.rt7.54%{?dist}
+%define specrelease 240.1.1.rt7.55%{?dist}
 
 %define pkg_release %{specrelease}%{?buildid}
 
@@ -58,6 +58,7 @@
 # All should default to 1 (enabled) and be flipped to 0 (disabled)
 # by later arch-specific checks.
 
+%define _with_kabidupchk 1
 # The following build options are enabled by default.
 # Use either --without <opt> in your rpmbuild command or force values
 # to 0 in here to disable them.
@@ -152,7 +153,7 @@
 # The preempt RT patch level
 %global rttag .rt7
 # realtimeN
-%global rtbuild .54
+%global rtbuild .55
 %define with_doc 0
 %define with_headers 0
 %define with_cross_headers 0
@@ -2570,8 +2571,15 @@ fi
 #
 #
 %changelog
+* Fri Oct 16 2020 Juri Lelli <juri.lelli@redhat.com> [4.18.0-240.1.1.rt7.55.el8_3]
+- [net] Bluetooth: fix kernel oops in store_pending_adv_report (Gopal Tiwari) [1888454 1888455] {CVE-2020-24490}
+- [net] Bluetooth: L2CAP: Fix calling sk_filter on non-socket based channel (Gopal Tiwari) [1888257 1888258] {CVE-2020-12351}
+- [net] Bluetooth: A2MP: Fix not initializing all members (Gopal Tiwari) [1888806 1888807] {CVE-2020-12352}
+
 * Thu Sep 24 2020 Clark Williams <williams@redhat.com> [4.18.0-240.rt7.54.el8]
-- [redhat] redhat: Rebuild kernel-rt due to missing pesign tag (Clark Williams) [1818138]
+- redhat:  Rebuild kernel-rt due to missing pesign tag (Clark Williams)
+
+- [redhat] redhat: Rebuild kernel-rt due to missing pesign tag (Clark Williams)
 
 * Wed Sep 23 2020 Clark Williams <williams@redhat.com> [4.18.0-240.rt7.53.el8]
 - [include] block: allow for_each_bvec to support zero len bvec (Ming Lei) [1872032]
