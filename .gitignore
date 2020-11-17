@@ -1,3 +1,5 @@
 SOURCES/kernel-rt-3.10.0-1160.6.1.rt56.1139.tar.xz
 SOURCES/rheldup3.x509
 SOURCES/rhelkpatch1.x509
+SOURCES/centos-kpatch.x509
+SOURCES/centos-ldup.x509

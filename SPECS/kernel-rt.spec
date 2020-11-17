@@ -325,23 +325,23 @@ Source11: x509.genkey
 Source12: extra_certificates
 
 %if %{?released_kernel}
-Source13: redhatsecurebootca3.cer
-Source14: redhatsecureboot301.cer
-Source15: redhatsecurebootca5.cer
-Source16: redhatsecureboot501.cer
-%define pesign_name_0 redhatsecureboot301
-%define pesign_name_1 redhatsecureboot501
+Source13: centos-ca-secureboot.der
+Source14: centossecureboot001.crt
+Source15: centossecurebootca2.der
+Source16: centossecureboot201.crt
+%define pesign_name_0 centossecureboot001
+%define pesign_name_1 centossecureboot201
 %else
-Source13: redhatsecurebootca2.cer
-Source14: redhatsecureboot003.cer
-Source15: redhatsecurebootca4.cer
-Source16: redhatsecureboot401.cer
-%define pesign_name_0 redhatsecureboot003
-%define pesign_name_1 redhatsecureboot401
+Source13: centos-ca-secureboot.der
+Source14: centossecureboot001.crt
+Source15: centossecurebootca2.der
+Source16: centossecureboot201.crt
+%define pesign_name_0 centossecureboot001
+%define pesign_name_1 centossecureboot201
 %endif
 
-Source17: rheldup3.x509
-Source18: rhelkpatch1.x509
+Source17: centos-ldup.x509
+Source18: centos-kpatch.x509
 
 Source22: perf
 Source23: perf-archive
@@ -364,6 +364,9 @@ Source1000: modprobe-dccp-blacklist.conf
 
 # Empty final patch file to facilitate testing of kernel patches
 Patch999999: linux-kernel-test.patch
+Patch1000: debrand-single-cpu.patch
+Patch1001: debrand-rh_taint.patch
+Patch1002: debrand-rh-i686-cpu.patch
 
 BuildRoot: %{_tmppath}/kernel-%{KVERREL}-root
 
@@ -625,6 +628,9 @@ cp -rl vanilla-%{kversion} linux-%{kversion}.%{_target_cpu}
 cd linux-%{kversion}.%{_target_cpu}
 
 ## Apply Patches here
+ApplyPatch debrand-single-cpu.patch
+ApplyPatch debrand-rh_taint.patch
+ApplyPatch debrand-rh-i686-cpu.patch
 ApplyPatch linux-kernel-test.patch
 
 # move off upstream version mechanism
