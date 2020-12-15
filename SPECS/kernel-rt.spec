@@ -6,10 +6,10 @@ Summary: The Linux Realtime kernel
 %global dist .el7
 
 # realtimeN
-%global rtbuild 1139
+%global rtbuild 1145
 
 # RHEL7 build number
-%global rhel_build 1160.6.1
+%global rhel_build 1160.11.1
 
 # The preempt RT patch level
 %global rttag rt56
@@ -50,7 +50,7 @@ Summary: The Linux Realtime kernel
 
 
 # Verbose output?
-# %%global verbose V=1
+# %%global buildverbose V=1
 
 %global signmodules 1
 
@@ -325,23 +325,23 @@ Source11: x509.genkey
 Source12: extra_certificates
 
 %if %{?released_kernel}
-Source13: centos-ca-secureboot.der
-Source14: centossecureboot001.crt
-Source15: centossecurebootca2.der
-Source16: centossecureboot201.crt
-%define pesign_name_0 centossecureboot001
-%define pesign_name_1 centossecureboot201
+Source13: redhatsecurebootca3.cer
+Source14: redhatsecureboot301.cer
+Source15: redhatsecurebootca5.cer
+Source16: redhatsecureboot501.cer
+%define pesign_name_0 redhatsecureboot301
+%define pesign_name_1 redhatsecureboot501
 %else
-Source13: centos-ca-secureboot.der
-Source14: centossecureboot001.crt
-Source15: centossecurebootca2.der
-Source16: centossecureboot201.crt
-%define pesign_name_0 centossecureboot001
-%define pesign_name_1 centossecureboot201
+Source13: redhatsecurebootca2.cer
+Source14: redhatsecureboot003.cer
+Source15: redhatsecurebootca4.cer
+Source16: redhatsecureboot401.cer
+%define pesign_name_0 redhatsecureboot003
+%define pesign_name_1 redhatsecureboot401
 %endif
 
-Source17: centos-ldup.x509
-Source18: centos-kpatch.x509
+Source17: rheldup3.x509
+Source18: rhelkpatch1.x509
 
 Source22: perf
 Source23: perf-archive
@@ -364,9 +364,6 @@ Source1000: modprobe-dccp-blacklist.conf
 
 # Empty final patch file to facilitate testing of kernel patches
 Patch999999: linux-kernel-test.patch
-Patch1000: debrand-single-cpu.patch
-Patch1001: debrand-rh_taint.patch
-Patch1002: debrand-rh-i686-cpu.patch
 
 BuildRoot: %{_tmppath}/kernel-%{KVERREL}-root
 
@@ -628,9 +625,6 @@ cp -rl vanilla-%{kversion} linux-%{kversion}.%{_target_cpu}
 cd linux-%{kversion}.%{_target_cpu}
 
 ## Apply Patches here
-ApplyPatch debrand-single-cpu.patch
-ApplyPatch debrand-rh_taint.patch
-ApplyPatch debrand-rh-i686-cpu.patch
 ApplyPatch linux-kernel-test.patch
 
 # move off upstream version mechanism
@@ -753,9 +747,9 @@ BuildKernel() {
     export KernelVer
 
     make -s %{?cross_opts} ARCH=$Arch %{oldconfig_target} > /dev/null
-    make -s %{?cross_opts} ARCH=$Arch %{?verbose} %{?_smp_mflags} KCFLAGS="%{?kcflags}" WITH_GCOV="%{?with_gcov}" $MakeTarget %{?sparse_mflags}
+    make -s %{?cross_opts} ARCH=$Arch %{?buildverbose} %{?_smp_mflags} KCFLAGS="%{?kcflags}" WITH_GCOV="%{?with_gcov}" $MakeTarget %{?sparse_mflags}
     if [ "$Flavour" != "kdump" ]; then
-        make -s %{?cross_opts} ARCH=$Arch %{?verbose} %{?_smp_mflags} KCFLAGS="%{?kcflags}" WITH_GCOV="%{?with_gcov}" modules %{?sparse_mflags} || exit 1
+        make -s %{?cross_opts} ARCH=$Arch %{?buildverbose} %{?_smp_mflags} KCFLAGS="%{?kcflags}" WITH_GCOV="%{?with_gcov}" modules %{?sparse_mflags} || exit 1
     fi
 
 %if %{buildrt}
@@ -763,8 +757,8 @@ BuildKernel() {
     if [ -z "$Flavour" ]; then
         pushd tools/perf
         chmod +x util/generate-cmdlist.sh util/PERF-VERSION-GEN
-        ### make -s %{?_smp_mflags} %{?verbose} DESTDIR=$RPM_BUILD_ROOT prefix=/usr install
-        make -s %{?verbose} %{?_smp_mflags} NO_DEMANGLE=1 perf
+        ### make -s %{?_smp_mflags} %{?buildverbose} DESTDIR=$RPM_BUILD_ROOT prefix=/usr install
+        make -s %{?buildverbose} %{?_smp_mflags} NO_DEMANGLE=1 perf
         mkdir -p $RPM_BUILD_ROOT/usr/libexec/
         install -m 755 perf $RPM_BUILD_ROOT/usr/libexec/perf.%{KVERREL}%{?Flavour:+.%{Flavour}}
         popd
@@ -1460,6 +1454,66 @@ fi
 %endif
 
 %changelog
+* Tue Dec 01 2020 Chris White <chwhite@redhat.com> [3.10.0-1160.11.1.rt56.1145.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [1873318]
+- [netdrv] hdlc_ppp: add range checks in ppp_cp_parse_cr() (Guillaume Nault) [1882078] {CVE-2020-25643}
+- [fs] ext4: fix potential negative array index in do_split() (Pavel Reichl) [1846164] {CVE-2020-14314}
+- [fs] nfsd: apply umask on fs without ACL support ("J. Bruce Fields") [1870215] {CVE-2020-24394}
+- [kernel] watchdog/core: Remove the park_in_progress obfuscation (Waiman Long) [1860661]
+- [mm] swap_slots: recheck cache->slots_ret under spin_lock_irq() protection (Rafael Aquini) [1862915]
+- [netdrv] ethernet: i40e: Set RX_ONLY mode for unicast promiscuous on VLAN (Stefan Assmann) [1845677]
+- [infiniband] mlx5: Fix use-after-free in dereg_mr() (Alaa Hleihel) [1880184]
+
+* Tue Nov 24 2020 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [3.10.0-1160.10.1.rt56.1144.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [1873318]
+- [md] dm-mirror: provide the merge method (Mikulas Patocka) [1890059]
+- [nvme] nvme-rdma: cancel async events before freeing event struct (David Milburn) [1857397]
+- [s390] dasd: Use struct_size() helper (Sterling Alexander) [1886477]
+- [s390] dasd: fix inability to use DASD with DIAG driver (Sterling Alexander) [1886477]
+- [hv] hv_utils: drain the timesync packets on onchannelcallback (Vitaly Kuznetsov) [1884735]
+- [hv] hv_utils: return error if host timesysnc update is stale (Vitaly Kuznetsov) [1884735]
+- [x86] cpu: Re-apply forced caps every time CPU caps are re-read (Herbert Xu) [1886792]
+- [x86] cpu: Factor out application of forced CPU caps (Herbert Xu) [1886792]
+
+* Wed Nov 18 2020 Chris White <chwhite@redhat.com> [3.10.0-1160.9.1.rt56.1143.el7]
+- [rt] revert: "[rt] fix warning in kernel/smp.c" (Charles Haithcock) [1888872]
+
+* Tue Nov 17 2020 Chris White <chwhite@redhat.com> [3.10.0-1160.9.1.rt56.1142.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [1873318]
+- [hv] hv: vmbus: Only notify Hyper-V for die events that are oops (Vitaly Kuznetsov) [1868130]
+- [uapi] include: do not export changes made to struct ip_ct_sctp (Florian Westphal) [1887975]
+- [net] openvswitch: free vport unless register_netdevice() succeeds (Timothy Redaelli) [1869190]
+- [net] openvswitch: do not free vport if register_netdevice() is failed (Timothy Redaelli) [1869190]
+- [kernel] signals: avoid random wakeups in sigsuspend() (Oleg Nesterov) [1704650]
+- [fs] nfs: Fix getxattr kernel panic and memory overflow (Benjamin Coddington) [1880893] {CVE-2020-25212}
+
+* Mon Nov 16 2020 Chris White <chwhite@redhat.com> [3.10.0-1160.8.1.rt56.1141.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [1873318]
+- [rt] Revert "[kernel] timer: Fix lockup in __run_timers() caused by large jiffies/timer_jiffies delta" (Chris White)
+- [kernel] sched/fair: Fix RCU stall upon -ENOMEM in sched_create_group() (Kenneth Yin) [1878000]
+- [security] selinux: do not report error on connect(AF_UNSPEC) (Paolo Abeni) [1886305]
+- [kernel] timer: Fix lockup in __run_timers() caused by large jiffies/timer_jiffies delta (Waiman Long) [1849716]
+- [mm] revert "mm/page_alloc: fix memmap_init_zone pageblock alignment" (Artem Savkov) [1878732]
+- [mm] page_alloc: Make paranoid check in move_freepages a VM_BUG_ON (Artem Savkov) [1878732]
+- [nvme] rdma: Avoid double freeing of async event data (Gopal Tiwari) [1878950]
+- [pci] hv: Fix a timing issue which causes kdump to fail occasionally (Mohammed Gamal) [1846667]
+
+* Tue Nov 03 2020 Chris White <chwhite@redhat.com> [3.10.0-1160.7.1.rt56.1140.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [1873318]
+- [fs] xfs: fix off-by-one in inode alloc block reservation calculation (Brian Foster) [1857203]
+- [fs] xfs: fix inode allocation block res calculation precedence (Brian Foster) [1857203]
+- [powerpc] powernv/dump: Handle multiple writes to ack attribute (Gustavo Duarte) [1873189]
+- [powerpc] powernv/dump: Fix race while processing OPAL dump (Gustavo Duarte) [1873189]
+- [powerpc] powernv: opal-dump: Use IRQ_HANDLED instead of numbers in interrupt handler (Gustavo Duarte) [1873189]
+- [powerpc] opal_elog: Handle multiple writes to ack attribute (Gustavo Duarte) [1873189]
+- [powerpc] powernv/elog: Fix race while processing OPAL error log event (Gustavo Duarte) [1873189]
+- [powerpc] powernv Adapt opal-elog and opal-dump to new sysfs_remove_file_self (Gustavo Duarte) [1873189]
+- [powerpc] powernv: Fix opal-elog interrupt handler (Gustavo Duarte) [1873189]
+- [net] flow_dissector: switch to siphash (Davide Caratti) [1835614] {CVE-2019-18282}
+- [fs] xfs: fix boundary test in xfs_attr_shortform_verify (Eric Sandeen) [1875317] {CVE-2020-14385}
+- [fs] cifs: make 'nodfs' mount opt a superblock flag (Leif Sahlberg) [1873033]
+- [crypto] crypto: authenc - fix parsing key with misaligned rta_len (Herbert Xu) [1846355] {CVE-2020-10769}
+
 * Wed Oct 21 2020 Chris White <chwhite@redhat.com> [3.10.0-1160.6.1.rt56.1139.el7]
 - [rt] Update source tree to match RHEL rhel-7.9.z tree [1883995]
 - [rt] Update source tree to match RHEL rhel-7.9.z tree [1883995] (Chris White) [1883995]
