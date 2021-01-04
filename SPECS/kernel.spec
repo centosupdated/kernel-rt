@@ -42,10 +42,10 @@
 # define buildid .local
 
 %define rpmversion 4.18.0
-%define pkgrelease 240.8.1.rt7.62.el8_3
+%define pkgrelease 240.10.1.rt7.64.el8_3
 
 # allow pkg_release to have configurable %%{?dist} tag
-%define specrelease 240.8.1.rt7.62%{?dist}
+%define specrelease 240.10.1.rt7.64%{?dist}
 
 %define pkg_release %{specrelease}%{?buildid}
 
@@ -153,7 +153,7 @@
 # The preempt RT patch level
 %global rttag .rt7
 # realtimeN
-%global rtbuild .62
+%global rtbuild .64
 %define with_doc 0
 %define with_headers 0
 %define with_cross_headers 0
@@ -2571,6 +2571,20 @@ fi
 #
 #
 %changelog
+* Wed Dec 16 2020 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [4.18.0-240.10.1.rt7.64.el8_3]
+- [net] SUNRPC: Signalled ASYNC tasks need to exit (Scott Mayhew) [1907667 1872310]
+
+* Tue Dec 08 2020 Chris White <chwhite@redhat.com> [4.18.0-240.9.1.rt7.63.el8_3]
+- [net] tunnels: Fix off-by-one in lower MTU bounds for ICMP/ICMPv6 replies (Antoine Tenart) [1902082 1895765]
+- [net] net-sysfs: add backlog len and CPU id to softnet data (Paolo Abeni) [1883314 1866909]
+- [net] try to avoid unneeded backlog flush (Paolo Abeni) [1883314 1866909]
+- [net] skbuff: fix a data race in skb_queue_len() (Paolo Abeni) [1883314 1866909]
+- [powerpc] mm/mmu_gather: invalidate TLB correctly on batch allocation failure and flush (Diego Domingos) [1899208 1805031]
+- [powerpc] powerpc/mmu_gather: enable RCU_TABLE_FREE even for !SMP case (Diego Domingos) [1899208 1805031]
+- [net] netfilter: ctnetlink: add a range check for l3/l4 protonum (Florian Westphal) [1892665 1892666] {CVE-2020-25211}
+- [char] random: decouple random and urandom extrng fops (Vladis Dronov) [1899584 1890711]
+- [char] random: Add a poll handler to extrng_fops (Vladis Dronov) [1886192 1884857]
+
 * Sat Dec 05 2020 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [4.18.0-240.8.1.rt7.62.el8_3]
 - [s390] s390/dasd: Fix zero write for FBA devices (Ming Lei) [1896787 1881760]
 - [s390] mm/gup: fix gup_fast with dynamic page table folding (Philipp Rudo) [1896351 1883266]
