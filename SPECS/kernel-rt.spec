@@ -6,10 +6,10 @@ Summary: The Linux Realtime kernel
 %global dist .el7
 
 # realtimeN
-%global rtbuild 1161
+%global rtbuild 1162
 
 # RHEL7 build number
-%global rhel_build 1160.24.1
+%global rhel_build 1160.25.1
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1454,6 +1454,18 @@ fi
 %endif
 
 %changelog
+* Thu Apr 15 2021 Scott Wood <swood@redhat.com> [3.10.0-1160.25.1.rt56.1162.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [1939220]
+- [rt] Revert "mm/swap: Don't alloc lru-add-drain workqueue on RT" (Juri Lelli)
+- redhat: Enable CKI RT verification for kernel-private (Juri Lelli)
+- redhat: Enable CKI RT verification (Juri Lelli)
+- RDMA/ipoib: Remove racy Subnet Manager sendonly join checks (Honggang Li) [1922460]
+- net: sched: protect against stack overflow in TC act_mirred (Davide Caratti) [1916682]
+- floppy: check_events callback should not return a negative number (Jay Shin) [1928576]
+- floppy: fix lock_fdc() signal handling (Jay Shin) [1928576]
+- ipv6: clean up anycast when an interface is destroyed (Xin Long) [1917700]
+- virtio_net: fix virtnet_open and virtnet_probe competing for try_fill_recv (Laurent Vivier) [1895319]
+
 * Sat Mar 27 2021 Scott Wood <swood@redhat.com> [3.10.0-1160.24.1.rt56.1161.el7]
 - [rt] Update source tree to match RHEL rhel-7.9.z tree [1939220]
 - scsi: iscsi: Verify lengths on passthrough PDUs (Chris Leech) [1930826] {CVE-2021-27365}
