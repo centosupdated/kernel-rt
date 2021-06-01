@@ -42,10 +42,10 @@
 # define buildid .local
 
 %define rpmversion 4.18.0
-%define pkgrelease 305.rt7.72.el8
+%define pkgrelease 305.3.1.rt7.75.el8_4
 
 # allow pkg_release to have configurable %%{?dist} tag
-%define specrelease 305.rt7.72%{?dist}
+%define specrelease 305.3.1.rt7.75%{?dist}
 
 %define pkg_release %{specrelease}%{?buildid}
 
@@ -57,6 +57,7 @@
 # architecture allows it. All should default to 1 (enabled) and be flipped to
 # 0 (disabled) by later arch-specific checks.
 
+%define _with_kabidupchk 1
 # The following build options are enabled by default.
 # Use either --without <opt> in your rpmbuild command or force values
 # to 0 in here to disable them.
@@ -151,7 +152,7 @@
 # The preempt RT patch level
 %global rttag .rt7
 # realtimeN
-%global rtbuild .72
+%global rtbuild .75
 %define with_doc 0
 %define with_headers 0
 %define with_cross_headers 0
@@ -2614,6 +2615,29 @@ fi
 #
 #
 %changelog
+* Wed May 19 2021 Fernando Pacheco <fpacheco@redhat.com> [4.18.0-305.3.1.rt7.75.el8_4]
+- Revert "uio: use request_threaded_irq instead" (Vitaly Kuznetsov) [1952952 1946644]
+- drm/ast: Set format registers in primary plane's update (Lyude Paul) [1952900 1923857]
+- net/sched: act_ct: clear post_ct if doing ct_clear (Marcelo Ricardo Leitner) [1956458 1941889]
+- md/raid1: properly indicate failure when ending a failed write request (Nigel Croxon) [1955188 1954588]
+- nitro_enclaves: Fix stale file descriptors on failed usercopy (Vitaly Kuznetsov) [1956380 1953717] {CVE-2021-3543}
+
+* Wed May 12 2021 Fernando Pacheco <fpacheco@redhat.com> [4.18.0-305.2.1.rt7.74.el8_4]
+- net/mlx5e: Allow to match on MPLS parameters only for MPLS over UDP (Alaa Hleihel) [1952061 1936742]
+- net/mlx5e: Reject tc rules which redirect from a VF to itself (Alaa Hleihel) [1952065 1932839]
+- net/mlx5: CT: Add support for matching on ct_state inv and rel flags (Alaa Hleihel) [1952062 1942681]
+- KVM: VMX: Don't use vcpu->run->internal.ndata as an array index (Jon Maloy) [1954224 1954219] {CVE-2021-3501}
+- tools/power turbostat: Revert "[tools] tools/power turbostat: Enable accumulate RAPL display" (Prarit Bhargava) [1952987 1944699]
+
+* Thu May 06 2021 Fernando Pacheco <fpacheco@redhat.com> [4.18.0-305.1.1.rt7.73.el8_4]
+- ALSA: usb-audio: fix NULL ptr dereference in usb_audio_probe (Jaroslav Kysela) [1954545 1870724]
+- ALSA: usb-audio: fix use after free in usb_audio_disconnect (Jaroslav Kysela) [1954545 1870724]
+- ALSA: usb-audio: Disable USB autosuspend properly in setup_disable_autosuspend() (Jaroslav Kysela) [1954545 1870724]
+- selinux: fix deadlock in security_set_bools() (Ondrej Mosnacek) [1945123 1924230]
+- geneve: do not modify the shared tunnel info when PMTU triggers an ICMP reply (Antoine Tenart) [1944667 1941753]
+- vxlan: do not modify the shared tunnel info when PMTU triggers an ICMP reply (Antoine Tenart) [1944667 1941753]
+- redhat: switch to zstream (Jan Stancek)
+
 * Thu Apr 29 2021 Luis Claudio R. Goncalves <lgoncalv@redhat.com> [4.18.0-305.rt7.72.el8]
 - perf/x86/intel/uncore: Remove uncore extra PCI dev HSWEP_PCI_PCU_3 (Michael Petlan) [1950388]
 
