@@ -42,10 +42,10 @@
 # define buildid .local
 
 %define rpmversion 4.18.0
-%define pkgrelease 305.7.1.rt7.79.el8_4
+%define pkgrelease 305.10.2.rt7.83.el8_4
 
 # allow pkg_release to have configurable %%{?dist} tag
-%define specrelease 305.7.1.rt7.79%{?dist}
+%define specrelease 305.10.2.rt7.83%{?dist}
 
 %define pkg_release %{specrelease}%{?buildid}
 
@@ -152,7 +152,7 @@
 # The preempt RT patch level
 %global rttag .rt7
 # realtimeN
-%global rtbuild .79
+%global rtbuild .83
 %define with_doc 0
 %define with_headers 0
 %define with_cross_headers 0
@@ -2615,6 +2615,38 @@ fi
 #
 #
 %changelog
+* Tue Jul 13 2021 Fernando Pacheco <fpacheco@redhat.com> [4.18.0-305.10.2.rt7.83.el8_4]
+- seq_file: Disallow extremely large seq buffer allocations (Ian Kent) [1975186 1975182] {CVE-2021-33909}
+
+* Thu Jul 08 2021 Fernando Pacheco <fpacheco@redhat.com> [4.18.0-305.10.1.rt7.82.el8_4]
+- igbvf: amend removal of MODULE_VERSION (Corinna Vinschen) [1969920 1955752]
+- bluetooth: eliminate the potential race condition when removing the HCI controller (Gopal Tiwari) [1971468 1971489] {CVE-2021-32399}
+- scsi: ibmvfc: Free channel_setup_buf during device tear down (Steve Best) [1964697 1938102]
+- i40e: Fix parameters in aq_get_phy_register() (Stefan Assmann) [1967099 1907852]
+
+* Wed Jun 30 2021 Fernando Pacheco <fpacheco@redhat.com> [4.18.0-305.9.1.rt7.81.el8_4]
+- ixgbevf: Amend commit acf03026ec5a to include a version in module info. (Ken Cox) [1969911 1955764]
+- CI: Merge configuration (Veronika Kabatova)
+- igc: amend removal of MODULE_VERSION (Corinna Vinschen) [1969921 1955755]
+- igb: amend removal of MODULE_VERSION (Corinna Vinschen) [1969919 1955748]
+- locking/qrwlock: Fix ordering in queued_write_lock_slowpath() (Waiman Long) [1964419 1950110]
+- scsi: qedf: Do not put host in qedf_vport_create() unconditionally (Nilesh Javali) [1974968 1899384]
+
+* Thu Jun 24 2021 Fernando Pacheco <fpacheco@redhat.com> [4.18.0-305.8.1.rt7.80.el8_4]
+- iavf: amend removal of MODULE_VERSION (Stefan Assmann) [1969925 1955738]
+- ixgbe: Amend commit acf03026ec5a to include a version string in module info. (Ken Cox) [1969922 1955759]
+- i40e: amend removal of MODULE_VERSION (Stefan Assmann) [1969923 1955736]
+- redhat/configs: Add CONFIG_PINCTRL_EMMITSBURG (David Arcari) [1963984 1959506]
+- redhat/configs: Remove CONFIG_EMMITSBURG (David Arcari) [1963984 1959506]
+- netlink: add tracepoint at NL_SET_ERR_MSG (Marcelo Ricardo Leitner) [1972938 1956983]
+- Revert "[netdrv] net/intel: remove driver versions from Intel drivers" (Jonathan Toppins) [1969917 1955745]
+- Amends commit ea6244cc248b to include a version string in module info. (Ken Cox) [1969915 1955726]
+- Revert "[netdrv] net/broadcom: Clean broadcom code from driver versions" (Jonathan Toppins) [1969914 1955721]
+- ena: revert removal of MODULE_VERSION from ena (Petr Oros) [1969913 1955712]
+- fm10k: amend removal of MODULE_VERSION (Vladis Dronov) [1969910 1955730]
+- net/sched: act_ct: Offload connections with commit action (Marcelo Ricardo Leitner) [1968679 1965817]
+- netfilter: flowtable: Remove redundant hw refresh bit (Marcelo Ricardo Leitner) [1968679 1965817]
+
 * Tue Jun 15 2021 Fernando Pacheco <fpacheco@redhat.com> [4.18.0-305.7.1.rt7.79.el8_4]
 - net: zero-initialize tc skb extension on allocation (Ivan Vecera) [1965457 1946986]
 - net/sched: cls_flower: fix only mask bit check in the validate_ct_state (Ivan Vecera) [1965457 1946986]
