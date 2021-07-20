@@ -6,10 +6,10 @@ Summary: The Linux Realtime kernel
 %global dist .el7
 
 # realtimeN
-%global rtbuild 1169
+%global rtbuild 1179
 
 # RHEL7 build number
-%global rhel_build 1160.31.1
+%global rhel_build 1160.36.2
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1454,6 +1454,66 @@ fi
 %endif
 
 %changelog
+* Fri Jul 09 2021 Scott Wood <swood@redhat.com> [3.10.0-1160.36.2.rt56.1179.el7]
+- [rt] Update source tree to match RHEL kernel-3.10.0-1160.36.1.el7-branch1-rhel-7.9 tree [1967333]
+
+* Fri Jul 09 2021 Scott Wood <swood@redhat.com> [3.10.0-1160.36.2.rt56.1176.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [1967333]
+- seq_file: Disallow extremely large seq buffer allocations (Ian Kent) [1975251]
+
+* Wed Jul 07 2021 Scott Wood <swood@redhat.com> [3.10.0-1160.36.1.rt56.1175.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [1967333]
+- cipso,calipso: resolve a number of problems with the DOI refcounts (Antoine Tenart) [1967720]
+- net: ethernet: mlx4: Fix memory allocation in mlx4_buddy_init() (Alaa Hleihel) [1962406]
+- sched/debug: Fix cgroup_path[] serialization (Waiman Long) [1912221]
+- sched/debug: Reset watchdog on all CPUs while processing sysrq-t (Waiman Long) [1912221]
+- vt: vt_ioctl: fix use-after-free in vt_in_use() (Vladis Dronov) [1872778]
+- vt: vt_ioctl: fix VT_DISALLOCATE freeing in-use virtual console (Vladis Dronov) [1872778]
+- vt: ioctl, switch VT_IS_IN_USE and VT_BUSY to inlines (Vladis Dronov) [1872778]
+- vt: selection, introduce vc_is_sel (Vladis Dronov) [1872778]
+- redhat: genspec: generate changelog entries since last release (Augusto Caringi)
+
+* Thu Jul 01 2021 Scott Wood <swood@redhat.com> [3.10.0-1160.35.1.rt56.1174.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [1967333]
+- CI: Merge configuration (Veronika Kabatova)
+- [pci/aer] Work around use-after-free in pcie_do_fatal_recovery() (Al Stone) [1933663]
+- [pci/aer] do not invoke error recovery with non-fatal errors (Al Stone) [1933663]
+
+* Tue Jun 29 2021 Scott Wood <swood@redhat.com> [3.10.0-1160.34.1.rt56.1173.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [1967333]
+- futex: remove lockdep_assert_held() in pi_state_update_owner() (Donghai Qiao) [1965495]
+- video: hyperv_fb: Add ratelimit on error message (Mohammed Gamal) [1957803]
+- Drivers: hv: vmbus: Increase wait time for VMbus unload (Mohammed Gamal) [1957803]
+- Drivers: hv: vmbus: Initialize unload_event statically (Mohammed Gamal) [1957803]
+- blk-mq: always allow reserved allocation in hctx_may_queue (Ming Lei) [1926825]
+- s390/pci: fix out of bounds access during irq setup (Philipp Rudo) [1917943]
+- s390/pci: improve irq number check for msix (Philipp Rudo) [1917943]
+
+* Fri Jun 18 2021 Scott Wood <swood@redhat.com> [3.10.0-1160.33.1.rt56.1172.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [1967333]
+- CI: Disable result checking for realtime check (Veronika Kabatova)
+- CI: Explicitly disable result checking for private CI (Veronika Kabatova)
+- CI: Rename variable (Veronika Kabatova)
+- mm: memcontrol: switch to rcu protection in drain_all_stock() (Waiman Long) [1957719]
+- sctp: Don't add the shutdown timer if its already been added (Xin Long) [1953052]
+- media: xirlink_cit: add missing descriptor sanity checks (Mark Langsdorf) [1826877] {CVE-2020-11668}
+
+* Thu Jun 10 2021 Scott Wood <swood@redhat.com> [3.10.0-1160.32.1.rt56.1170.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [1967333]
+- Bluetooth: verify AMP hci_chan before amp_destroy (Gopal Tiwari) [1962532] {CVE-2021-33034}
+- net: ipv4: route: Fix sending IGMP messages with link address (Hangbin Liu) [1958339]
+- hv_netvsc: remove ndo_poll_controller (Mohammed Gamal) [1953075]
+- Fix double free in nvme_trans_log_temperature (Gopal Tiwari) [1946793]
+- rcu: Call touch_nmi_watchdog() while printing stall warnings (Artem Savkov) [1924688]
+- sched/fair: Use RCU accessors consistently for ->numa_group (Rafael Aquini) [1915635] {CVE-2019-20934}
+- sched/fair: Don't free p->numa_faults with concurrent readers (Rafael Aquini) [1915635] {CVE-2019-20934}
+- sched/numa: Simplify task_numa_compare() (Rafael Aquini) [1915635] {CVE-2019-20934}
+- sched/numa: Fix task_numa_free() lockdep splat (Rafael Aquini) [1915635] {CVE-2019-20934}
+- sched/numa: Move task_numa_free() to __put_task_struct() (Rafael Aquini) [1915635] {CVE-2019-20934}
+- [s390] s390/dasd: fix diag 0x250 inline assembly (Philipp Rudo) [1910395]
+- vsock/vmci: log once the failed queue pair allocation (Stefano Garzarella) [1892237]
+- VMCI: Stop log spew when qp allocation isn't possible (Stefano Garzarella) [1892237]
+
 * Tue Jun 01 2021 Scott Wood <swood@redhat.com> [3.10.0-1160.31.1.rt56.1169.el7]
 - [rt] Update source tree to match RHEL rhel-7.9.z tree [1953118]
 - mm/userfaultfd: do not access vma->vm_mm after calling handle_userfault() (Philipp Rudo) [1917840]
