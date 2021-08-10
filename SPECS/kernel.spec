@@ -42,10 +42,10 @@
 # define buildid .local
 
 %define rpmversion 4.18.0
-%define pkgrelease 305.10.2.rt7.83.el8_4
+%define pkgrelease 305.12.1.rt7.84.el8_4
 
 # allow pkg_release to have configurable %%{?dist} tag
-%define specrelease 305.10.2.rt7.83%{?dist}
+%define specrelease 305.12.1.rt7.84%{?dist}
 
 %define pkg_release %{specrelease}%{?buildid}
 
@@ -152,7 +152,7 @@
 # The preempt RT patch level
 %global rttag .rt7
 # realtimeN
-%global rtbuild .83
+%global rtbuild .84
 %define with_doc 0
 %define with_headers 0
 %define with_cross_headers 0
@@ -2615,8 +2615,51 @@ fi
 #
 #
 %changelog
-* Tue Jul 13 2021 Fernando Pacheco <fpacheco@redhat.com> [4.18.0-305.10.2.rt7.83.el8_4]
-- seq_file: Disallow extremely large seq buffer allocations (Ian Kent) [1975186 1975182] {CVE-2021-33909}
+* Thu Jul 29 2021 Chris White <chwhite@redhat.com> [4.18.0-305.12.1.rt7.84.el8_4]
+- [rt] mm/memcg: make get_obj_stock() RT friendly (Luis Claudio R. Goncalves) [1987102 1983261] 
+- memcontrol: Add an argument to refill_stock() to indicate locking (Luis Claudio R. Goncalves) [1987102 1983261]
+- Revert "nvme-pci: remove last_sq_tail" (Gopal Tiwari) [1965415 1921591]
+- tc-testing: add test for ct DNAT tuple collision (Marcelo Ricardo Leitner) [1982494 1964578]
+- tc-testing: add support for sending various scapy packets (Marcelo Ricardo Leitner) [1982494 1964578]
+- tc-testing: fix list handling (Marcelo Ricardo Leitner) [1982494 1964578]
+- net/sched: act_ct: handle DNAT tuple collision (Marcelo Ricardo Leitner) [1982494 1964578]
+- mm/memcg: Relocate tcpmem to below memory in struct mem_cgroup (Waiman Long) [1980314 1959772]
+- mm/memcg: optimize user context object stock access (Waiman Long) [1980314 1959772]
+- mm/memcg: improve refill_obj_stock() performance (Waiman Long) [1980314 1959772]
+- mm/memcg: cache vmstat data in percpu memcg_stock_pcp (Waiman Long) [1980314 1959772]
+- mm/memcg: move mod_objcg_state() to memcontrol.c (Waiman Long) [1980314 1959772]
+- mm: memcontrol: use obj_cgroup APIs to charge kmem pages (Waiman Long) [1980314 1959772]
+- mm: memcontrol: change ug->dummy_page only if memcg changed (Waiman Long) [1980314 1959772]
+- mm: memcontrol: directly access page->memcg_data in mm/page_alloc.c (Waiman Long) [1980314 1959772]
+- mm: memcontrol: introduce obj_cgroup_{un}charge_pages (Waiman Long) [1980314 1959772]
+- mm: memcontrol: slab: fix obtain a reference to a freeing memcg (Waiman Long) [1980314 1959772]
+- mm: move lruvec stats update functions to vmstat.h (Waiman Long) [1980314 1959772]
+- mm: memcg/slab: rename *_lruvec_slab_state to *_lruvec_kmem_state (Waiman Long) [1980314 1959772]
+- mm: Convert page kmemcg type to a page memcg flag (Waiman Long) [1980314 1959772]
+- mm: Introduce page memcg flags (Waiman Long) [1980314 1959772]
+- mm: memcontrol/slab: Use helpers to access slab page's memcg_data (Waiman Long) [1980314 1959772]
+- mm: memcontrol: Use helpers to read page's memcg data (Waiman Long) [1980314 1959772]
+- mm/page_alloc.c: extract check_[new|free]_page_bad() common part to page_bad_reason() (Waiman Long) [1980314 1959772]
+- mm/page_alloc.c: rename free_pages_check() to check_free_page() (Waiman Long) [1980314 1959772]
+- mm/page_alloc.c: rename free_pages_check_bad() to check_free_page_bad() (Waiman Long) [1980314 1959772]
+- mm/page_alloc.c: bad_flags is not necessary for bad_page() (Waiman Long) [1980314 1959772]
+- mm/page_alloc.c: bad_[reason|flags] is not necessary when PageHWPoison (Waiman Long) [1980314 1959772]
+
+* Thu Jul 22 2021 Fernando Pacheco <fpacheco@redhat.com> [4.18.0-305.11.1.rt7.83.el8_4]
+- SUNRPC: Handle major timeout in xprt_adjust_timeout() (Scott Mayhew) [1980613 1979070]
+- net/mlx5e: Disable TLS device offload in kdump mode (Alaa Hleihel) [1969909 1946647]
+- net/mlx5e: Disable TX MPWQE in kdump mode (Alaa Hleihel) [1969909 1946647]
+- drm/i915: Add an encoder hook to sanitize its state during init/resume (Imre Deak) [1981250 1961122]
+- netfilter: x_tables: fix compat match/target pad out-of-bound write (Florian Westphal) [1980505 1980506] {CVE-2021-22555}
+- Bluetooth: btusb: Fix the autosuspend enable and disable (Gopal Tiwari) [1972564 1927375]
+- cifs: handle empty list of targets in cifs_reconnect() (Ronnie Sahlberg) [1973637 1952263]
+- tick/nohz: Update idle_exittime on actual idle exit (Phil Auld) [1978710 1962632]
+- tick/nohz: Remove superflous check for CONFIG_VIRT_CPU_ACCOUNTING_NATIVE (Phil Auld) [1978710 1962632]
+- tick/nohz: Conditionally restart tick on idle exit (Phil Auld) [1978710 1962632]
+- can: bcm: delay release of struct bcm_op after synchronize_rcu() (Hangbin Liu) [1975058 1975059]
+- redhat/configs: Re-enable dptf_power module (Prarit Bhargava) [1968381 1962349]
+- KVM: do not allow mapping valid but non-reference-counted pages (Jon Maloy) [1975516 1975517] {CVE-2021-22543}
+- seq_file: Disallow extremely large seq buffer allocations (Ian Kent) [1975186 1975187] {CVE-2021-33909}
 
 * Thu Jul 08 2021 Fernando Pacheco <fpacheco@redhat.com> [4.18.0-305.10.1.rt7.82.el8_4]
 - igbvf: amend removal of MODULE_VERSION (Corinna Vinschen) [1969920 1955752]
