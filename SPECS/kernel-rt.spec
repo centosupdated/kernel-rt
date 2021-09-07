@@ -6,10 +6,10 @@ Summary: The Linux Realtime kernel
 %global dist .el7
 
 # realtimeN
-%global rtbuild 1181
+%global rtbuild 1182
 
 # RHEL7 build number
-%global rhel_build 1160.41.1
+%global rhel_build 1160.42.2
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1454,6 +1454,14 @@ fi
 %endif
 
 %changelog
+* Wed Sep 01 2021 Scott Wood <swood@redhat.com> [3.10.0-1160.42.2.rt56.1182.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [1982927]
+- [rt] [s390] s390/dasd: fix list corruption of lcu list (Claudio Imbrenda) [1889418]
+- [rt] [s390] s390/dasd: fix list corruption of pavgroup group list (Claudio Imbrenda) [1889418]
+- [rt] [s390] s390/dasd: prevent inconsistent LCU device data (Claudio Imbrenda) [1889418]
+- [rt] [s390] s390/dasd: fix hanging device offline processing (Claudio Imbrenda) [1889418]
+- net_sched: cls_route: remove the right filter from hashtable (Ivan Vecera) [1992926]
+
 * Mon Aug 16 2021 Scott Wood <swood@redhat.com> [3.10.0-1160.41.1.rt56.1181.el7]
 - [rt] Update source tree to match RHEL rhel-7.9.z tree [1982927]
 - ixgbe: fix warning: sysfs: cannot create duplicate filename (Daniel Vacek) [1915449]
