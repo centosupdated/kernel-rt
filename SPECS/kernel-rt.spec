@@ -6,10 +6,10 @@ Summary: The Linux Realtime kernel
 %global dist .el7
 
 # realtimeN
-%global rtbuild 1182
+%global rtbuild 1185
 
 # RHEL7 build number
-%global rhel_build 1160.42.2
+%global rhel_build 1160.45.1
 
 # The preempt RT patch level
 %global rttag rt56
@@ -325,23 +325,23 @@ Source11: x509.genkey
 Source12: extra_certificates
 
 %if %{?released_kernel}
-Source13: centos-ca-secureboot.der
-Source14: centossecureboot001.crt
-Source15: centossecurebootca2.der
-Source16: centossecureboot201.crt
-%define pesign_name_0 centossecureboot001
-%define pesign_name_1 centossecureboot201
+Source13: redhatsecurebootca3.cer
+Source14: redhatsecureboot301.cer
+Source15: redhatsecurebootca5.cer
+Source16: redhatsecureboot501.cer
+%define pesign_name_0 redhatsecureboot301
+%define pesign_name_1 redhatsecureboot501
 %else
-Source13: centos-ca-secureboot.der
-Source14: centossecureboot001.crt
-Source15: centossecurebootca2.der
-Source16: centossecureboot201.crt
-%define pesign_name_0 centossecureboot001
-%define pesign_name_1 centossecureboot201
+Source13: redhatsecurebootca2.cer
+Source14: redhatsecureboot003.cer
+Source15: redhatsecurebootca4.cer
+Source16: redhatsecureboot401.cer
+%define pesign_name_0 redhatsecureboot003
+%define pesign_name_1 redhatsecureboot401
 %endif
 
-Source17: centos-ldup.x509
-Source18: centos-kpatch.x509
+Source17: rheldup3.x509
+Source18: rhelkpatch1.x509
 
 Source22: perf
 Source23: perf-archive
@@ -364,9 +364,6 @@ Source1000: modprobe-dccp-blacklist.conf
 
 # Empty final patch file to facilitate testing of kernel patches
 Patch999999: linux-kernel-test.patch
-Patch1000: debrand-single-cpu.patch
-Patch1001: debrand-rh_taint.patch
-Patch1002: debrand-rh-i686-cpu.patch
 
 BuildRoot: %{_tmppath}/kernel-%{KVERREL}-root
 
@@ -628,9 +625,6 @@ cp -rl vanilla-%{kversion} linux-%{kversion}.%{_target_cpu}
 cd linux-%{kversion}.%{_target_cpu}
 
 ## Apply Patches here
-ApplyPatch debrand-single-cpu.patch
-ApplyPatch debrand-rh_taint.patch
-ApplyPatch debrand-rh-i686-cpu.patch
 ApplyPatch linux-kernel-test.patch
 
 # move off upstream version mechanism
@@ -1460,6 +1454,51 @@ fi
 %endif
 
 %changelog
+* Fri Sep 24 2021 Scott Wood <swood@redhat.com> [3.10.0-1160.45.1.rt56.1185.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [2002994]
+- CI: handle RT branches in a single config (Veronika Kabatova)
+- CI: Drop private CI config (Veronika Kabatova)
+- CI: extend template use (Veronika Kabatova)
+- mm: page_counter: mitigate consequences of a page_counter underflow (Scott Wood) [2000973]
+- KVM: nSVM: always intercept VMLOAD/VMSAVE when nested(CVE-2021-3656) (Jon Maloy) [1985425] {CVE-2021-3656}
+- KVM: x86: Update vCPU's hv_clock before back to guest when tsc_offset is adjusted (Marcelo Tosatti) [1991856]
+- KVM: nSVM: avoid picking up unsupported bits from L2 in int_ctl (CVE-2021-3653) (Jon Maloy) [1985408] {CVE-2021-3653}
+- scsi: qedf: Initiate cleanup for ELS commands as well (Nilesh Javali) [1982702]
+
+* Mon Sep 20 2021 Scott Wood <swood@redhat.com> [3.10.0-1160.44.1.rt56.1184.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [2002994]
+- fs: dlm: change handling of reconnects (Bob Peterson) [1834878]
+- DLM: fix NULL pointer dereference in send_to_sock() (Bob Peterson) [1834878]
+- DLM: fix to reschedule rwork (Bob Peterson) [1834878]
+- DLM: fix to use sk_callback_lock correctly (Bob Peterson) [1834878]
+- DLM: fix overflow dlm_cb_seq (Bob Peterson) [1834878]
+- DLM: fix conversion deadlock when DLM_LKF_NODLCKWT flag is set (Bob Peterson) [1834878]
+- DLM: use CF_CLOSE flag to stop dlm_send correctly (Bob Peterson) [1834878]
+- DLM: Reanimate CF_WRITE_PENDING flag (Bob Peterson) [1834878]
+- DLM: fix race condition between dlm_recoverd_stop and dlm_recoverd (Bob Peterson) [1834878]
+- DLM: close othercon at send/receive error (Bob Peterson) [1834878]
+- DLM: retry rcom when dlm_wait_function is timed out. (Bob Peterson) [1834878]
+- DLM: fix to use sock_mutex correctly in xxx_accept_from_sock (Bob Peterson) [1834878]
+- DLM: fix race condition between dlm_send and dlm_recv (Bob Peterson) [1834878]
+- DLM: fix double list_del() (Bob Peterson) [1834878]
+- DLM: Eliminate CF_WRITE_PENDING flag (Bob Peterson) [1834878]
+- KVM: do not allow mapping valid but non-reference-counted pages (Jon Maloy) [1975511]
+- vxlan: check return value of gro_cells_init() (Aristeu Rozanski) [1970618]
+- KVM: PPC: Book3S: Fix H_RTAS rets buffer overflow (Jon Maloy) [1988218] {CVE-2021-37576}
+
+* Fri Sep 10 2021 Scott Wood <swood@redhat.com> [3.10.0-1160.43.1.rt56.1183.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [2002994]
+- PCI: hv: Add support for protocol 1.3 and support PCI_BUS_RELATIONS2 (Mohammed Gamal) [1984128]
+- PCI: hv: Decouple the func definition in hv_dr_state from VSP message (Mohammed Gamal) [1984128]
+- PCI: hv: Only queue new work items in hv_pci_devices_present() if necessary (Mohammed Gamal) [1984128]
+- i40e: improve locking of mac_filter_hash (Stefan Assmann) [1993850]
+- i40e: always propagate error value in i40e_set_vsi_promisc() (Stefan Assmann) [1993850]
+- i40e: fix return of uninitialized aq_ret in i40e_set_vsi_promisc (Stefan Assmann) [1993850]
+- i40e: Remove scheduling while atomic possibility (Stefan Assmann) [1993850]
+- scsi: lpfc: Fix pt2pt discovery on SLI3 HBAs (Dick Kennedy) [1922479]
+- qed: Disable "MFW indication via attention" SPAM every 5 minutes (Manish Chopra) [1854544]
+- NFS: Fix a performance regression caused by buffered IO locking (Benjamin Coddington) [1995649]
+
 * Wed Sep 01 2021 Scott Wood <swood@redhat.com> [3.10.0-1160.42.2.rt56.1182.el7]
 - [rt] Update source tree to match RHEL rhel-7.9.z tree [1982927]
 - [rt] [s390] s390/dasd: fix list corruption of lcu list (Claudio Imbrenda) [1889418]
