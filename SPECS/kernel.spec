@@ -19,7 +19,7 @@
 %global distro_build 348
 
 # Sign the x86_64 kernel for secure boot authentication
-%ifarch x86_64 aarch64
+%ifarch x86_64 aarch64 s390x ppc64le
 %global signkernel 1
 %else
 %global signkernel 0
@@ -42,10 +42,10 @@
 # define buildid .local
 
 %define rpmversion 4.18.0
-%define pkgrelease 348.2.1.rt7.132.el8_5
+%define pkgrelease 348.7.1.rt7.137.el8_5
 
 # allow pkg_release to have configurable %%{?dist} tag
-%define specrelease 348.2.1.rt7.132%{?dist}
+%define specrelease 348.7.1.rt7.137%{?dist}
 
 %define pkg_release %{specrelease}%{?buildid}
 
@@ -152,7 +152,7 @@
 # The preempt RT patch level
 %global rttag .rt7
 # realtimeN
-%global rtbuild .132
+%global rtbuild .137
 %define with_doc 0
 %define with_headers 0
 %define with_cross_headers 0
@@ -449,34 +449,44 @@ Source9: x509.genkey
 
 %if %{?released_kernel}
 
-Source10: centossecurebootca2.der
-Source11: centos-ca-secureboot.der
-Source12: centossecureboot201.der
-Source13: centossecureboot001.der
+Source10: redhatsecurebootca5.cer
+Source11: redhatsecurebootca3.cer
+Source12: redhatsecureboot501.cer
+Source13: redhatsecureboot301.cer
+Source14: secureboot_s390.cer
+Source15: secureboot_ppc.cer
 
 %define secureboot_ca_0 %{SOURCE11}
 %define secureboot_ca_1 %{SOURCE10}
 %ifarch x86_64 aarch64
 %define secureboot_key_0 %{SOURCE13}
-%define pesign_name_0 centossecureboot001
+%define pesign_name_0 redhatsecureboot301
 %define secureboot_key_1 %{SOURCE12}
-%define pesign_name_1 centossecureboot201
+%define pesign_name_1 redhatsecureboot501
+%endif
+%ifarch s390x
+%define secureboot_key_0 %{SOURCE14}
+%define pesign_name_0 redhatsecureboot302
+%endif
+%ifarch ppc64le
+%define secureboot_key_0 %{SOURCE15}
+%define pesign_name_0 redhatsecureboot303
 %endif
 
 # released_kernel
 %else
 
-Source11: centossecurebootca2.der
-Source12: centos-ca-secureboot.der
-Source13: centossecureboot201.der
-Source14: centossecureboot001.der
+Source11: redhatsecurebootca4.cer
+Source12: redhatsecurebootca2.cer
+Source13: redhatsecureboot401.cer
+Source14: redhatsecureboot003.cer
 
 %define secureboot_ca_0 %{SOURCE12}
 %define secureboot_ca_1 %{SOURCE11}
 %define secureboot_key_0 %{SOURCE14}
-%define pesign_name_0 centossecureboot001
+%define pesign_name_0 redhatsecureboot003
 %define secureboot_key_1 %{SOURCE13}
-%define pesign_name_1 centossecureboot201
+%define pesign_name_1 redhatsecureboot401
 
 # released_kernel
 %endif
@@ -508,8 +518,8 @@ Source43: generate_bls_conf.sh
 
 Source44: mod-internal.list
 
-Source100: centos-dup.x509
-Source101: centos-kpatch.x509
+Source100: rheldup3.x509
+Source101: rhelkpatch1.x509
 
 %if %{with_kabichk}
 Source200: check-kabi
@@ -537,8 +547,6 @@ Source2000: cpupower.service
 Source2001: cpupower.config
 Source2002: kvm_stat.logrotate
 
-Source9000: centos.pem
-
 ## Patches needed for building this package
 
 # empty final patch to facilitate testing of kernel patches
@@ -549,8 +557,8 @@ Patch999999: linux-kernel-test.patch
 BuildRoot: %{_tmppath}/%{name}-%{KVERREL}-root
 
 %description
-This is the package which provides the Linux %{name} for CentOS.
-It is based on upstream Linux at version %{version} and maintains kABI
+This is the package which provides the Linux %{name} for Red Hat Enterprise
+Linux. It is based on upstream Linux at version %{version} and maintains kABI
 compatibility of a set of approved symbols, however it is heavily modified with
 backports and fixes pulled from newer upstream Linux %{name} releases. This means
 this is not a %{version} kernel anymore: it includes several components which come
@@ -558,7 +566,7 @@ from newer upstream linux versions, while maintaining a well tested and stable
 core. Some of the components/backports that may be pulled in are: changes like
 updates to the core kernel (eg.: scheduler, cgroups, memory management, security
 fixes and features), updates to block layer, supported filesystems, major driver
-updates for supported hardware in CentOS, enhancements for
+updates for supported hardware in Red Hat Enterprise Linux, enhancements for
 enterprise customers, etc.
 
 #
@@ -800,14 +808,14 @@ kernel-gcov includes the gcov graph and source files for gcov coverage collectio
 %endif
 
 %package -n %{name}-abi-stablelists
-Summary: The CentOS kernel ABI symbol stablelists
+Summary: The Red Hat Enterprise Linux kernel ABI symbol stablelists
 Group: System Environment/Kernel
 AutoReqProv: no
 Obsoletes: %{name}-abi-whitelists < %{rpmversion}-%{pkg_release}
 Provides: %{name}-abi-whitelists
 %description -n %{name}-abi-stablelists
-The kABI package contains information pertaining to the CentOS
-kernel ABI, including lists of kernel symbols that are needed by
+The kABI package contains information pertaining to the Red Hat Enterprise
+Linux kernel ABI, including lists of kernel symbols that are needed by
 external Linux kernel modules, and a yum plugin to aid enforcement.
 
 %if %{with_kabidw_base}
@@ -816,8 +824,8 @@ Summary: The baseline dataset for kABI verification using DWARF data
 Group: System Environment/Kernel
 AutoReqProv: no
 %description kernel-kabidw-base-internal
-The package contains data describing the current ABI of the CentOS
-kernel, suitable for the kabi-dw tool.
+The package contains data describing the current ABI of the Red Hat Enterprise
+Linux kernel, suitable for the kabi-dw tool.
 %endif
 
 #
@@ -889,7 +897,7 @@ Requires: %{name}%{?1:-%{1}}-modules-uname-r = %{KVERREL}%{?variant}%{?1:+%{1}}\
 AutoReq: no\
 AutoProv: yes\
 %description %{?1:%{1}-}modules-internal\
-This package provides kernel modules for the %{?2:%{2} }kernel package for CentOS internal usage.\
+This package provides kernel modules for the %{?2:%{2} }kernel package for Red Hat internal usage.\
 %{nil}
 
 #
@@ -1087,7 +1095,6 @@ ApplyOptionalPatch()
 }
 
 %setup -q -n %{name}-%{rpmversion}-%{pkgrelease} -c
-cp -v %{SOURCE9000} linux-%{rpmversion}-%{pkgrelease}/certs/rhel.pem
 mv linux-%{rpmversion}-%{pkgrelease} linux-%{KVERREL}
 
 cd linux-%{KVERREL}
@@ -2625,6 +2632,45 @@ fi
 #
 #
 %changelog
+* Wed Dec 08 2021 Bruno Meneguele <bmeneg@redhat.com> [4.18.0-348.7.1.rt7.137.el8_5]
+- [rt] build kernel-rt-4.18.0-348.7.1.rt7.137.el8_5 [1939539]
+- sched/core: Re-add dropped __migrate_disabled() check (Fernando Pacheco)
+- sched: Fix CPU hotplug / tighten is_per_cpu_kthread() (Waiman Long) [2026450 2024869]
+- sched: Prepare to use balance_push in ttwu() (Waiman Long) [2026450 2024869]
+- sched: Don't run cpu-online with balance_push() enabled (Waiman Long) [2026450 2024869]
+- workqueue: Tag bound workers with KTHREAD_IS_PER_CPU (Waiman Long) [2026450 2024869]
+- workqueue: Use cpu_possible_mask instead of cpu_active_mask to break affinity (Waiman Long) [2026450 2024869]
+- sched: Fix hotplug vs CPU bandwidth control (Waiman Long) [2026450 2024869]
+- workqueue: Manually break affinity on hotplug (Waiman Long) [2026450 2024869]
+- sched/hotplug: Consolidate task migration on CPU unplug (Waiman Long) [2026450 2024869]
+- sched/core: Wait for tasks being pushed away on hotplug (Waiman Long) [2026450 2024869]
+- sched/core: Prep code for merging mr1787 (Fernando Pacheco)
+
+* Tue Dec 07 2021 Bruno Meneguele <bmeneg@redhat.com> [4.18.0-348.6.1.rt7.136.el8_5]
+- [rt] build kernel-rt-4.18.0-348.6.1.rt7.136.el8_5 [1939539]
+- x86/Kconfig: Do not enable AMD_MEM_ENCRYPT_ACTIVE_BY_DEFAULT automatically (Prarit Bhargava) [2024678 2021219]
+- sched/vtime: Work around an unitialized variable warning (Leah Leshchinsky)
+- [rt] disable KASAN, KCSAN and UBSAN for kernel-rt (Leah Leshchinsky)
+
+* Tue Nov 30 2021 Bruno Meneguele <bmeneg@redhat.com> [4.18.0-348.5.1.rt7.135.el8_5]
+- [rt] build kernel-rt-4.18.0-348.5.1.rt7.135.el8_5 [1939539]
+- blk-mq: still set q->make_request_fn for blk-mq (Ming Lei) [2016384 1999728]
+
+* Tue Nov 23 2021 Bruno Meneguele <bmeneg@redhat.com> [4.18.0-348.4.1.rt7.134.el8_5]
+- [rt] build kernel-rt-4.18.0-348.4.1.rt7.134.el8_5 [1939539]
+- [RHEL8.6 BZ 1849234] cifs: report error instead of invalid when revalidating a dentry fails (Ronnie Sahlberg) [2017177 1849234]
+- kthread: Fix PF_KTHREAD vs to_kthread() race (Waiman Long) [2010333 2001497]
+- sched/fair: Ignore percpu threads for imbalance pulls (Waiman Long) [2010333 2001497]
+- kthread: Extract KTHREAD_IS_PER_CPU (Waiman Long) [2010333 2001497]
+- sched: Optimize finish_lock_switch() (Waiman Long) [2010333 2001497]
+- sched/hotplug: Ensure only per-cpu kthreads run during hotplug (Waiman Long) [2010333 2001497]
+- sched: Fix balance_callback() (Waiman Long) [2010333 2001497]
+
+* Tue Nov 16 2021 Bruno Meneguele <bmeneg@redhat.com> [4.18.0-348.3.1.rt7.133.el8_5]
+- [rt] build kernel-rt-4.18.0-348.3.1.rt7.133.el8_5 [1939539]
+- net-sysfs: try not to restart the syscall if it will fail eventually (Antoine Tenart) [2021165 2016005]
+- ovl: fix missing negative dentry check in ovl_rename() (Miklos Szeredi) [2016378 2010887 2013318] {CVE-2021-20321}
+
 * Mon Nov 08 2021 Bruno Meneguele <bmeneg@redhat.com> [4.18.0-348.2.1.rt7.132.el8_5]
 - [rt] build kernel-rt-4.18.0-348.2.1.rt7.132.el8_5 [1939539]
 - tipc: fix size validations for the MSG_CRYPTO type (Bruno Meneguele) [2020511 2020512] {CVE-2021-43267}
