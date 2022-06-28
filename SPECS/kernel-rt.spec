@@ -6,10 +6,10 @@ Summary: The Linux Realtime kernel
 %global dist .el7
 
 # realtimeN
-%global rtbuild 1207
+%global rtbuild 1212
 
 # RHEL7 build number
-%global rhel_build 1160.66.1
+%global rhel_build 1160.71.1
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1454,6 +1454,34 @@ fi
 %endif
 
 %changelog
+* Wed Jun 15 2022 Rado Vrbovsky <rvrbovsk@redhat.com> [3.10.0-1160.71.1.rt56.1212.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [2081074]
+- netfilter: nf_tables: disallow non-stateful expression in sets earlier (Phil Sutter) [2093000] {CVE-2022-1966}
+- netfilter: nf_tables: fix memory leak if expr init fails (Phil Sutter) [2093000]
+
+* Tue Jun 14 2022 Rado Vrbovsky <rvrbovsk@redhat.com> [3.10.0-1160.70.1.rt56.1211.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [2081074]
+- perf: Fix sys_perf_event_open() race against self (Michael Petlan) [2087956ø]
+
+* Tue Jun 07 2022 Rado Vrbovsky <rvrbovsk@redhat.com> [3.10.0-1160.69.1.rt56.1210.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [2081074]
+- mm: memcg: charge memsw as well in __GFP_NOFAIL case (Rafael Aquini) [2082564]
+
+* Thu May 26 2022 Rado Vrbovsky <rvrbovsk@redhat.com> [3.10.0-1160.68.1.rt56.1209.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [2081074]
+- libceph: fix potential use-after-free on linger ping and resends (Ilya Dryomov) [2088025]
+- xfs: use length to balance duplicate bno buffers in perag rb_tree (Brian Foster) [2050464]
+- sock: sock_dequeue_err_skb() needs hard irq safety (Kenneth Yin) [2070408]
+
+* Tue May 17 2022 Rado Vrbovsky <rvrbovsk@redhat.com> [3.10.0-1160.67.1.rt56.1208.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [2081074]
+- mm/rmap.c: explicitly reset vma->anon_vma in unlink_anon_vmas() (Rafael Aquini) [1824109 2069962]
+- mm/rmap.c: don't reuse anon_vma if we just want a copy (Rafael Aquini) [1824109 2069962]
+- mm/mmap.c: rb_parent is not necessary in __vma_link_list() (Rafael Aquini) [1824109 2069962]
+- mm/mmap.c: extract __vma_unlink_list() as counterpart for __vma_link_list() (Rafael Aquini) [1824109 2069962]
+- mm/mmap.c: __vma_unlink_prev() is not necessary now (Rafael Aquini) [1824109 2069962]
+- mm/mmap.c: prev could be retrieved from vma->vm_prev (Rafael Aquini) [1824109 2069962]
+
 * Thu Apr 28 2022 Rado Vrbovsky <rvrbovsk@redhat.com> [3.10.0-1160.66.1.rt56.1207.el7]
 - [rt] Update source tree to match RHEL rhel-7.9.z tree [2071179]
 - net-sysfs: add check for netdevice being present to speed_show (William Zhao) [2055457]
