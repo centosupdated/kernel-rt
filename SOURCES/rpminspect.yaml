@@ -44,6 +44,10 @@ manpage:
     ignore:
         - /lib/modules/*
 
+specname:
+    match: prefix
+    primary: filename
+
 patches:
     ignore_list:
         - linux-kernel-test.patch
