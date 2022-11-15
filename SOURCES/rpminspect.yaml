@@ -20,11 +20,11 @@ emptyrpm:
         - kernel-zfcpdump-devel-matched
         - kernel-zfcpdump-modules
 
-specname:
-    match: prefix
-    primary: filename
-
 patches:
     ignore_list:
         - linux-kernel-test.patch
         - patch-5.14.0-redhat.patch
+
+specname:
+    match: prefix
+    primary: filename
