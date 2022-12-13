@@ -6,10 +6,10 @@ Summary: The Linux Realtime kernel
 %global dist .el7
 
 # realtimeN
-%global rtbuild 1225
+%global rtbuild 1226
 
 # RHEL7 build number
-%global rhel_build 1160.80.1
+%global rhel_build 1160.81.1
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1454,6 +1454,12 @@ fi
 %endif
 
 %changelog
+* Mon Nov 28 2022 Scott Wood <swood@redhat.com> [3.10.0-1160.81.1.rt56.1226.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [2136693]
+- [netdrv] bnxt: don't lock the tx queue from napi poll (Jamie Bainbridge) [2110869]
+- [netdrv] bnxt_en: reverse order of TX disable and carrier off (Jamie Bainbridge) [2110869]
+- [netdrv] qede: confirm skb is allocated before using (Jamie Bainbridge) [2131145]
+
 * Tue Oct 11 2022 Scott Wood <swood@redhat.com> [3.10.0-1160.80.1.rt56.1225.el7]
 - [rt] Update source tree to match RHEL rhel-7.9.z tree [2117337]
 - scsi: lpfc: Fix FCP I/O flush functionality for TMF routines (Dick Kennedy) [1969988]
