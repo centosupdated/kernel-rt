@@ -6,10 +6,10 @@ Summary: The Linux Realtime kernel
 %global dist .el7
 
 # realtimeN
-%global rtbuild 1226
+%global rtbuild 1228
 
 # RHEL7 build number
-%global rhel_build 1160.81.1
+%global rhel_build 1160.83.1
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1454,6 +1454,23 @@ fi
 %endif
 
 %changelog
+* Mon Dec 19 2022 Crystal Wood <swood@redhat.com> [3.10.0-1160.83.1.rt56.1228.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [2152044]
+- x86/sme: avoid using __x86_return_thunk (Rafael Aquini) [2122158]
+- scsi: core: Simplify control flow in scmd_eh_abort_handler() (Ewan D. Milne) [2128337]
+- scsi: core: Avoid leaving shost->last_reset with stale value if EH does not run (Ewan D. Milne) [2128337]
+- [netdrv] i40e: Fix freeing of uninitialized misc IRQ vector (Jamie Bainbridge) [2129248]
+- x86/speculation: Use generic retpoline by default on AMD (Rafael Aquini) [2062165] {CVE-2021-26401}
+
+* Thu Dec 08 2022 Crystal Wood <swood@redhat.com> [3.10.0-1160.82.1.rt56.1227.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [2136693]
+- net: usb: ax88179_178a: Fix packet receiving (Jose Ignacio Tornos Martinez) [2120504] {CVE-2022-2964}
+- net: usb: ax88179_178a: Fix out-of-bounds accesses in RX fixup (Jose Ignacio Tornos Martinez) [2120504] {CVE-2022-2964}
+- net: usb: Merge cpu_to_le32s + memcpy to put_unaligned_le32 (Jose Ignacio Tornos Martinez) [2120504] {CVE-2022-2964}
+- ax88179_178a: Merge memcpy + le32_to_cpus to get_unaligned_le32 (Jose Ignacio Tornos Martinez) [2120504] {CVE-2022-2964}
+- net: usb: ax88179_178a: fix packet alignment padding (Jose Ignacio Tornos Martinez) [2120504] {CVE-2022-2964}
+- mm: swap: disable swap_vma_readahead for PPC64 (Rafael Aquini) [2142455]
+
 * Mon Nov 28 2022 Scott Wood <swood@redhat.com> [3.10.0-1160.81.1.rt56.1226.el7]
 - [rt] Update source tree to match RHEL rhel-7.9.z tree [2136693]
 - [netdrv] bnxt: don't lock the tx queue from napi poll (Jamie Bainbridge) [2110869]
