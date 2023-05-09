@@ -2,6 +2,8 @@
 
 ---
 inspections:
+    abidiff: off
+    kmidiff: off
     upstream: off
 
 badfuncs:
@@ -23,8 +25,13 @@ emptyrpm:
 patches:
     ignore_list:
         - linux-kernel-test.patch
-        - patch-5.14.0-redhat.patch
+        - patch-5.14-redhat.patch
 
 specname:
     match: prefix
     primary: filename
+
+runpath:
+    ignore:
+        - /usr/libexec/kselftests/bpf/urandom_read
+        - /usr/libexec/kselftests/bpf/no_alu32/urandom_read
