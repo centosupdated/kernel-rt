@@ -38,10 +38,10 @@
 # define buildid .local
 
 %define rpmversion 4.18.0
-%define pkgrelease 477.10.1.rt7.274.el8_8
+%define pkgrelease 477.13.1.rt7.276.el8_8
 
 # allow pkg_release to have configurable %%{?dist} tag
-%define specrelease 477.10.1.rt7.274%{?dist}
+%define specrelease 477.13.1.rt7.276%{?dist}
 
 %define pkg_release %{specrelease}%{?buildid}
 
@@ -148,7 +148,7 @@
 # The preempt RT patch level
 %global rttag .rt7
 # realtimeN
-%global rtbuild .274
+%global rtbuild .276
 %define with_doc 0
 %define with_headers 0
 %define with_cross_headers 0
@@ -2702,6 +2702,49 @@ fi
 #
 #
 %changelog
+* Thu May 18 2023 Lucas Zampieri <lzampier@redhat.com> [4.18.0-477.13.1.rt7.276.el8_8.g3045]
+- [rt] build kernel-rt-4.18.0-477.13.1.rt7.276.el8_8.g3045 [2196667]
+- netfilter: nf_tables: deactivate anonymous set from preparation phase (Florian Westphal) [2196154 2196153] {CVE-2023-32233}
+- redhat/configs: Fix incorrect configs location and content (Vladis Dronov)
+- wifi: iwlwifi: mvm: protect TXQ list manipulation (Jose Ignacio Tornos Martinez) [2183471 2152168]
+- wifi: iwlwifi: mvm: fix mvmtxq->stopped handling (Jose Ignacio Tornos Martinez) [2183471 2152168]
+- migrate: grab the compound head in migration_entry_wait_on_locked (Nico Pache) [2189629 2188249]
+- redhat/configs: Fix DEBUG_BLK_CGROUP and BFQ_CGROUP_DEBUG configs (Vladis Dronov)
+- redhat: switch release to zstream (Lucas Zampieri)
+* Tue May 09 2023 Lucas Zampieri <lzampier@redhat.com> [4.18.0-477.11.1.rt7.275.el8_8.g8866]
+- [rt] build kernel-rt-4.18.0-477.11.1.rt7.275.el8_8.g8866 [2196667]
+- kernel/fork: Restore vfree_atomic in free_thread_stack() (Crystal Wood) [2188722]
+- crypto: drbg - Only fail when jent is unavailable in FIPS mode (Vladis Dronov) [2181730 2175712]
+- crypto: jitter - permanent and intermittent health errors (Vladis Dronov) [2181730 2175712]
+- crypto: jitter - quit sample collection loop upon RCT failure (Vladis Dronov) [2181730 2175712]
+- crypto: jitter - don't limit ->health_failure check to FIPS mode (Vladis Dronov) [2181730 2175712]
+- crypto: jitter - drop kernel-doc notation (Vladis Dronov) [2181730 2175712]
+- qede: avoid uninitialized entries in coal_entry array (Michal Schmidt) [2176104 2160054]
+- qede: fix interrupt coalescing configuration (Jonathan Toppins) [2176104 2160054]
+- crypto: qat - add support for 402xx devices (Vladis Dronov) [2176850 2144529]
+- crypto: qat - drop log level of msg in get_instance_node() (Vladis Dronov) [2176850 2144529]
+- crypto: qat - fix out-of-bounds read (Vladis Dronov) [2176850 2144529]
+- Documentation: qat: change kernel version (Vladis Dronov) [2176850 2144529]
+- crypto: qat - add qat_zlib_deflate (Vladis Dronov) [2176850 2144529]
+- crypto: qat - extend buffer list logic interface (Vladis Dronov) [2176850 2144529]
+- crypto: qat - fix spelling mistakes from 'bufer' to 'buffer' (Vladis Dronov) [2176850 2144529]
+- crypto: qat - add resubmit logic for decompression (Vladis Dronov) [2176850 2144529]
+- crypto: acomp - define max size for destination (Vladis Dronov) [2176850 2144529]
+- crypto: qat - enable deflate for QAT GEN4 (Vladis Dronov) [2176850 2144529]
+- crypto: qat - expose deflate through acomp api for QAT GEN2 (Vladis Dronov) [2176850 2144529]
+- crypto: qat - rename and relocate GEN2 config function (Vladis Dronov) [2176850 2144529]
+- crypto: qat - relocate qat_algs_alloc_flags() (Vladis Dronov) [2176850 2144529]
+- crypto: qat - relocate backlog related structures (Vladis Dronov) [2176850 2144529]
+- crypto: qat - extend buffer list interface (Vladis Dronov) [2176850 2144529]
+- crypto: qat - generalize crypto request buffers (Vladis Dronov) [2176850 2144529]
+- crypto: qat - change bufferlist logic interface (Vladis Dronov) [2176850 2144529]
+- crypto: qat - rename bufferlist functions (Vladis Dronov) [2176850 2144529]
+- crypto: qat - relocate bufferlist logic (Vladis Dronov) [2176850 2144529]
+- crypto: qat - Use helper to set reqsize (Vladis Dronov) [2176850 2144529]
+- crypto: kpp - Add helper to set reqsize (Vladis Dronov) [2176850 2144529]
+- crypto: qat - fix error return code in adf_probe (Vladis Dronov) [2176850 2144529]
+- crypto: qat - remove ADF_STATUS_PF_RUNNING flag from probe (Vladis Dronov) [2176850 2144529]
+- sched/core: Fix arch_scale_freq_tick() on tickless systems (Phil Auld) [2188067 2184083]
 * Wed Apr 05 2023 Lucas Zampieri <lzampier@redhat.com> [4.18.0-477.10.1.rt7.274.el8_8]
 - [rt] build kernel-rt-4.18.0-477.10.1.rt7.274.el8_8 [2127771]
 - dm: fix __send_duplicate_bios() to always allow for splitting IO (Benjamin Marzinski) [2184429]
