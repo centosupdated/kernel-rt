@@ -6,10 +6,10 @@ Summary: The Linux Realtime kernel
 %global dist .el7
 
 # realtimeN
-%global rtbuild 1235
+%global rtbuild 1237
 
 # RHEL7 build number
-%global rhel_build 1160.90.1
+%global rhel_build 1160.92.1
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1454,6 +1454,15 @@ fi
 %endif
 
 %changelog
+* Thu May 18 2023 Crystal Wood <swood@redhat.com> [3.10.0-1160.92.1.rt56.1237.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [2186868]
+- packet: fix use-after-free in prb_retire_rx_blk_timer_expired() (Florian Westphal) [2182642]
+- x86/bugs: Workaround for incorrectly set X86_BUG_RETBLEED under VMware (Waiman Long) [2189556]
+
+* Fri Apr 21 2023 Crystal Wood <swood@redhat.com> [3.10.0-1160.91.1.rt56.1236.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [2186868]
+- target: iscsi: use GFP_NOIO with loopback connections (Maurizio Lombardi) [2181931]
+
 * Mon Mar 20 2023 Crystal Wood <swood@redhat.com> [3.10.0-1160.90.1.rt56.1235.el7]
 - [rt] Update source tree to match RHEL rhel-7.9.z tree [2171976]
 - [rt] lib/dec_and_lock: Revert modularization (Crystal Wood) [2161435]
