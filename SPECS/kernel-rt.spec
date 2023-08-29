@@ -6,10 +6,10 @@ Summary: The Linux Realtime kernel
 %global dist .el7
 
 # realtimeN
-%global rtbuild 1241
+%global rtbuild 1245
 
 # RHEL7 build number
-%global rhel_build 1160.95.1
+%global rhel_build 1160.99.1
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1454,6 +1454,44 @@ fi
 %endif
 
 %changelog
+* Fri Aug 11 2023 Crystal Wood <swood@redhat.com> [3.10.0-1160.99.1.rt56.1245.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [2221821]
+- x86/cpu/amd: Add a Zenbleed fix (Waiman Long) [2226841] {CVE-2023-20593}
+- x86/cpu/amd: Move the errata checking functionality up (Waiman Long) [2226841] {CVE-2023-20593}
+- x86/cpu: Restore AMD's DE_CFG MSR after resume (Waiman Long) [2226841] {CVE-2023-20593}
+
+* Fri Aug 04 2023 Crystal Wood <swood@redhat.com> [3.10.0-1160.98.1.rt56.1244.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [2221821]
+- GFS2: gfs2_dir_get_hash_table(): avoiding deferred vfree() is easy here... (Andrew Price) [2190450]
+- GFS2: use kvfree() instead of open-coding it (Andrew Price) [2190450]
+
+* Mon Jul 24 2023 Crystal Wood <swood@redhat.com> [3.10.0-1160.97.1.rt56.1243.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [2221821]
+- net/sched: flower: fix possible OOB write in fl_set_geneve_opt() (Davide Caratti) [2216982] {CVE-2023-35788}
+- netfilter: conntrack: re-fetch conntrack after insertion (Florian Westphal) [2188190]
+- netfilter: conntrack: handle tcp challenge acks during connection reuse (Florian Westphal) [2128262]
+- netfilter: conntrack: reduce timeout when receiving out-of-window fin or rst (Florian Westphal) [2128262]
+- netfilter: conntrack: remove unneeded indent level (Florian Westphal) [2128262]
+- netfilter: conntrack: ignore overly delayed tcp packets (Florian Westphal) [2128262]
+- netfilter: conntrack: prepare tcp_in_window for ternary return value (Florian Westphal) [2128262]
+- netfilter: conntrack: connection timeout after re-register (Florian Westphal) [2128262]
+- netfilter: conntrack: always store window size un-scaled (Florian Westphal) [2128262]
+- netfilter: conntrack: work around exceeded receive window (Florian Westphal) [2128262]
+- netfilter: conntrack: avoid misleading 'invalid' in log message (Florian Westphal) [2128262]
+- netfilter: remove BUG_ON() after skb_header_pointer() (Florian Westphal) [2128262]
+- netfilter: nf_conntrack_tcp: re-init for syn packets only (Florian Westphal) [2128262]
+- netfilter: nf_conntrack_tcp: preserve liberal flag in tcp options (Florian Westphal) [2128262]
+- netfilter: conntrack: re-init state for retransmitted syn-ack (Florian Westphal) [2128262]
+- netfilter: conntrack: move synack init code to helper (Florian Westphal) [2128262]
+- netfilter: conntrack: do not renew entry stuck in tcp SYN_SENT state (Florian Westphal) [2128262]
+- netfilter: nf_conntrack_tcp: Fix stack out of bounds when parsing TCP options (Florian Westphal) [2128262]
+
+* Mon Jul 10 2023 Crystal Wood <swood@redhat.com> [3.10.0-1160.96.1.rt56.1242.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [2212577]
+- sched/fair: Eliminate bandwidth race between throttling and distribution (Phil Auld) [2180681]
+- sched/fair: Fix race between runtime distribution and assignment (Phil Auld) [2180681]
+- sched/fair: Don't assign runtime for throttled cfs_rq (Phil Auld) [2180681]
+
 * Fri Jun 23 2023 Crystal Wood <swood@redhat.com> [3.10.0-1160.95.1.rt56.1241.el7]
 - [rt] Update source tree to match RHEL rhel-7.9.z tree [2212577]
 - perf/s390x: Align the register list to what we support (Michael Petlan) [2207745]
