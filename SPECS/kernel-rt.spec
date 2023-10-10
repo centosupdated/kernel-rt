@@ -6,10 +6,10 @@ Summary: The Linux Realtime kernel
 %global dist .el7
 
 # realtimeN
-%global rtbuild 1245
+%global rtbuild 1250
 
 # RHEL7 build number
-%global rhel_build 1160.99.1
+%global rhel_build 1160.102.1
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1454,6 +1454,24 @@ fi
 %endif
 
 %changelog
+* Mon Sep 25 2023 Crystal Wood <crwood@redhat.com> [3.10.0-1160.102.1.rt56.1250.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [2232239]
+- net/sched: cls_u32: Fix reference counter leak leading to overflow (Davide Caratti) [2225486] {CVE-2023-3609}
+- NFSv4.1: fix handling of backchannel binding in BIND_CONN_TO_SESSION (Benjamin Coddington) [2219604]
+
+* Wed Sep 06 2023 Crystal Wood <crwood@redhat.com> [3.10.0-1160.101.1.rt56.1249.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [2232239]
+- cifs: fix a buffer leak in smb2_query_symlink (Jay Shin) [2166706]
+- kernfs: Improve kernfs_notify() poll notification latency (Ian Kent) [1703180]
+- netfilter: nf_tables: prevent OOB access in nft_byteorder_eval (Florian Westphal) [2221720] {CVE-2023-35001}
+
+* Thu Aug 24 2023 Crystal Wood <crwood@redhat.com> [3.10.0-1160.100.1.rt56.1246.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [2221821]
+- bnxt: count Tx drops (Jamie Bainbridge) [2175062]
+- bnxt: make sure xmit_more + errors does not miss doorbells (Jamie Bainbridge) [2175062]
+- netfilter: nf_tables: skip deactivated anonymous sets during lookups (Florian Westphal) [2196159] {CVE-2023-32233}
+- netfilter: nf_tables: do not allow SET_ID to refer to another table (Florian Westphal) [2196159]
+
 * Fri Aug 11 2023 Crystal Wood <swood@redhat.com> [3.10.0-1160.99.1.rt56.1245.el7]
 - [rt] Update source tree to match RHEL rhel-7.9.z tree [2221821]
 - x86/cpu/amd: Add a Zenbleed fix (Waiman Long) [2226841] {CVE-2023-20593}
