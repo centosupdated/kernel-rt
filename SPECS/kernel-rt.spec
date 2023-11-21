@@ -6,10 +6,10 @@ Summary: The Linux Realtime kernel
 %global dist .el7
 
 # realtimeN
-%global rtbuild 1250
+%global rtbuild 1256
 
 # RHEL7 build number
-%global rhel_build 1160.102.1
+%global rhel_build 1160.105.1
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1454,6 +1454,39 @@ fi
 %endif
 
 %changelog
+* Mon Nov 06 2023 Crystal Wood <crwood@redhat.com> [3.10.0-1160.105.1.rt56.1256.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [RHEL-12459]
+- net/sched: cls_u32: No longer copy tcf_result on update to avoid use-after-free (Davide Caratti) [2228703] {CVE-2023-4128}
+- net/sched: cls_fw: No longer copy tcf_result on update to avoid use-after-free (Davide Caratti) [2228703] {CVE-2023-4128}
+- net/sched: cls_route: No longer copy tcf_result on update to avoid use-after-free (Davide Caratti) [2228703] {CVE-2023-4128}
+
+* Fri Oct 20 2023 Crystal Wood <crwood@redhat.com> [3.10.0-1160.104.1.rt56.1255.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [RHEL-12459]
+- CI: Remove unused kpet_tree_family (Nikolai Kondrashov)
+- xen/x86: don't lose event interrupts (Vitaly Kuznetsov) [RHEL-1534]
+- Documentation/x86: Fix backwards on/off logic about YMM support (Waiman Long) [2229893] {CVE-2022-40982}
+- KVM: Add GDS_NO support to KVM (Waiman Long) [2229893] {CVE-2022-40982}
+- x86/speculation: Add Kconfig option for GDS (Waiman Long) [2229893] {CVE-2022-40982}
+- x86/speculation: Add force option to GDS mitigation (Waiman Long) [2229893] {CVE-2022-40982}
+- x86/speculation: Add Gather Data Sampling mitigation (Waiman Long) [2229893] {CVE-2022-40982}
+- Documentation/ABI: Mention retbleed vulnerability info file for sysfs (Waiman Long) [2229893]
+- docs/kernel-parameters: Update descriptions for "mitigations=" param with retbleed (Waiman Long) [2229893]
+- x86/speculation: Add missing srbds=off to the mitigations= help text (Waiman Long) [2229893]
+- x86: Sync Intel family names & cpu_vuln_blacklist[] with upstream (Waiman Long) [2229893]
+* Tue Oct 10 2023 Crystal Wood <crwood@redhat.com> [3.10.0-1160.103.1.rt56.1254.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [RHEL-12459]
+- net/sched: sch_qfq: account for stab overhead in qfq_enqueue (Davide Caratti) [2225555] {CVE-2023-3611}
+- net: sched: sch_qfq: prevent slab-out-of-bounds in qfq_activate_agg (Davide Caratti) [2225555]
+- net/sched: cls_fw: Fix improper refcount update leads to use-after-free (Davide Caratti) [2225639] {CVE-2023-3776}
+- redhat: fix to be able to build with rpm 4.19.0 (Denys Vlasenko)
+
+* Tue Oct 10 2023 Crystal Wood <crwood@redhat.com> [3.10.0-1160.103.1.rt56.1254.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [RHEL-12459]
+- net/sched: sch_qfq: account for stab overhead in qfq_enqueue (Davide Caratti) [2225555] {CVE-2023-3611}
+- net: sched: sch_qfq: prevent slab-out-of-bounds in qfq_activate_agg (Davide Caratti) [2225555]
+- net/sched: cls_fw: Fix improper refcount update leads to use-after-free (Davide Caratti) [2225639] {CVE-2023-3776}
+- redhat: fix to be able to build with rpm 4.19.0 (Denys Vlasenko)
+
 * Mon Sep 25 2023 Crystal Wood <crwood@redhat.com> [3.10.0-1160.102.1.rt56.1250.el7]
 - [rt] Update source tree to match RHEL rhel-7.9.z tree [2232239]
 - net/sched: cls_u32: Fix reference counter leak leading to overflow (Davide Caratti) [2225486] {CVE-2023-3609}
