@@ -6,10 +6,10 @@ Summary: The Linux Realtime kernel
 %global dist .el7
 
 # realtimeN
-%global rtbuild 1269
+%global rtbuild 1270
 
 # RHEL7 build number
-%global rhel_build 1160.118.1
+%global rhel_build 1160.119.1
 
 # The preempt RT patch level
 %global rttag rt56
@@ -1454,6 +1454,10 @@ fi
 %endif
 
 %changelog
+* Thu May 16 2024 Radomir Vrbovsky <rvrbovsk@redhat.com> [3.10.0-1160.119.1.rt56.1270.el7]
+- [rt] Update source tree to match RHEL rhel-7.9.z tree [RHEL-36672]
+- PCI: hv: Reinstate wrongfully dropped hv_pcibus_removing state (Vitaly Kuznetsov) [RHEL-22919]
+
 * Thu Apr 04 2024 Rado Vrbovsky <rvrbovsk@redhat.com> [3.10.0-1160.118.1.rt56.1269.el7]
 - [rt] Update source tree to match RHEL rhel-7.9.z tree [RHEL-26440]
 - [rt] Add a list of commands to be performed for the actual build (Rado Vrbovsky)
